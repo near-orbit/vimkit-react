@@ -91,6 +91,6 @@ export function useVimKeys<H>({
     view,
     vim,
     label: modeLabel(effective, state.mode, state.typing),
-    rows: whichKeyRows(effective, state.mode, { view, vim }),
+    rows: whichKeyRows(effective, state.mode, { view, vim, typing: state.typing }),
   };
 }

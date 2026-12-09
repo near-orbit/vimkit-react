@@ -46,7 +46,9 @@ describe('README example keymap', () => {
     expect(checkKeymap(keymap, { commands: ['open', 'rate'] })).toEqual([]);
   });
   it('lists the merge row in decide mode', () => {
-    expect(whichKeyRows(keymap, 'decide')).toContainEqual({ keys: 'm', help: 'merge' });
+    expect(whichKeyRows(keymap, 'decide')).toContainEqual(
+      expect.objectContaining({ keys: 'm', help: 'merge' }),
+    );
   });
   it('runs from the keyboard', async () => {
     const host = { move: vi.fn(), merge: vi.fn() };
