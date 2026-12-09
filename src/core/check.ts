@@ -1,5 +1,6 @@
 import { steps, triggers } from './keymap';
-import type { Keymap, When } from './types';
+import { isLive } from './live';
+import type { Keymap } from './types';
 
 export interface Conflict {
   view: string | null;
@@ -10,9 +11,6 @@ export interface Conflict {
   kind: 'same' | 'prefix' | 'digit' | 'command';
 }
 
-const liveWhen = (when: When | undefined, vim: boolean) =>
-  (when ?? 'vim') === 'always' || ((when ?? 'vim') === 'vim') === vim;
-
 interface Entry {
   steps: string[];
   counted: boolean;
@@ -22,8 +20,7 @@ interface Entry {
 function entries(km: Keymap<any>, view: string | null, mode: string, vim: boolean): Entry[] {
   const out: Entry[] = [];
   for (const b of km.bindings) {
-    if (!b.modes.includes(mode) || !liveWhen(b.when, vim)) continue;
-    if (view !== null && b.views && !b.views.includes(view)) continue;
+    if (!b.modes.includes(mode) || !isLive(b, { view, vim })) continue;
     for (const t of triggers(b)) out.push({ steps: t, counted: !!b.count });
   }
   if (mode === km.home && vim)

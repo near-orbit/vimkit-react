@@ -1,4 +1,5 @@
 import { steps } from './keymap';
+import { isLive } from './live';
 import type { Binding, Keymap, Keys } from './types';
 
 const UNSECTIONED = 'Other';
@@ -27,12 +28,6 @@ export const bindingLabel = (b: Binding<any>): string =>
 
 export const modeLabel = (km: Keymap<any>, mode: string, typing = false): string =>
   typing ? 'INSERT' : (km.modes[mode]?.label ?? mode).toUpperCase();
-
-function isLive(b: Binding<any>, { view, vim = true }: RowOptions): boolean {
-  if (view && b.views && !b.views.includes(view)) return false;
-  const when = b.when ?? 'vim';
-  return when === 'always' || (when === 'vim') === vim;
-}
 
 export function whichKeyRows(km: Keymap<any>, mode: string, opts: RowOptions = {}): Row[] {
   const rows = km.bindings
