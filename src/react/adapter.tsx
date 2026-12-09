@@ -11,11 +11,7 @@ export const SEQUENCE_MS = 1000;
  * which bindings are live (and TanStack would also skip Enter and Space on buttons, which `yieldTo` owns). The browser
  * keeps the key unless `run` calls `preventDefault`, so a key a binding does not act on stays the browser's.
  */
-export function Bind(props: {
-  keys: Keys;
-  enabled: boolean;
-  run: (event: KeyboardEvent) => void;
-}) {
+export function Bind(props: { keys: Keys; enabled: boolean; run: (event: KeyboardEvent) => void }) {
   const chords = parseKeys(props.keys);
   const keys = (chords.length === 1 ? chords[0] : chords) as never;
   useHotkey(keys, props.run, {

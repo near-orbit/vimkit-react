@@ -8,7 +8,9 @@ afterEach(cleanup);
 if (!('isContentEditable' in HTMLElement.prototype)) {
   Object.defineProperty(HTMLElement.prototype, 'isContentEditable', {
     get() {
-      return (this as HTMLElement).closest('[contenteditable]:not([contenteditable="false"])') !== null;
+      return (
+        (this as HTMLElement).closest('[contenteditable]:not([contenteditable="false"])') !== null
+      );
     },
   });
 }

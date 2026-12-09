@@ -11,7 +11,8 @@ const km = defineKeymap({
     { keys: 'x', modes: ['normal'], views: ['a'], help: 'x', run },
   ],
 });
-const extra = (over: object) => ({ keys: 'k', modes: ['normal'], help: 'k', run, ...over }) as never;
+const extra = (over: object) =>
+  ({ keys: 'k', modes: ['normal'], help: 'k', run, ...over }) as never;
 
 describe('extendKeymap', () => {
   it('appends a new binding', () => {

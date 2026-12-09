@@ -18,7 +18,12 @@ export interface Entry {
 }
 
 /** Every key live in one cell (view, mode, vim state), alternates included. */
-export function cellEntries(km: Keymap<any>, view: string | null, mode: string, vim: boolean): Entry[] {
+export function cellEntries(
+  km: Keymap<any>,
+  view: string | null,
+  mode: string,
+  vim: boolean,
+): Entry[] {
   const out: Entry[] = [];
   for (const b of km.bindings) {
     if (!b.modes.includes(mode) || !isLive(b, { view, vim })) continue;

@@ -65,7 +65,13 @@ export function VimKeys<H>({
 
   const guard = makeGuard(machine, { blocked, yieldTo });
   const active = enabled && !state.pending;
-  const registry = register(effective, { mode: state.mode, typing: state.typing, view, vim, commands });
+  const registry = register(effective, {
+    mode: state.mode,
+    typing: state.typing,
+    view,
+    vim,
+    commands,
+  });
   const onEscape = (event: KeyboardEvent) => {
     event.preventDefault();
     const el = document.activeElement;

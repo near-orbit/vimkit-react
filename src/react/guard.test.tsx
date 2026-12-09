@@ -7,7 +7,9 @@ import { VimKeys } from './VimKeys';
 
 const State = () => {
   const s = useVimState();
-  return <output aria-label="state">{`${s.mode}|${s.count}|${s.pending ? 'pending' : 'free'}`}</output>;
+  return (
+    <output aria-label="state">{`${s.mode}|${s.count}|${s.pending ? 'pending' : 'free'}`}</output>
+  );
 };
 const state = () => screen.getByLabelText('state').textContent;
 

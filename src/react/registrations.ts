@@ -32,7 +32,8 @@ export function register<H>(
     const handler = handlerOf(binding, at.commands);
     if (!handler || !isLive(binding, at)) return;
     // Typing in a field hands the keyboard to the bindings made for it, in any mode.
-    if (at.typing ? !binding.inFields : binding.inFields || !binding.modes.includes(at.mode)) return;
+    if (at.typing ? !binding.inFields : binding.inFields || !binding.modes.includes(at.mode))
+      return;
     if (binding.count) out.countedLive = true;
     [binding.keys, ...(binding.alt ?? [])].forEach((trigger, j) => {
       const reg = { id: `${i}-${j}`, trigger, binding, handler };

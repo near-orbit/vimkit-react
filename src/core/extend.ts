@@ -3,7 +3,8 @@ import { isLive } from './live';
 import { triggers, validateBinding } from './keymap';
 import type { Binding, Keymap } from './types';
 
-const sameKey = (a: string[], b: string[]) => a.length === b.length && a.every((s, i) => s === b[i]);
+const sameKey = (a: string[], b: string[]) =>
+  a.length === b.length && a.every((s, i) => s === b[i]);
 
 /** Whether the binding repeats a key of the keymap in a cell where both are live. */
 function repeatsKeymap(km: Keymap<any>, b: Binding<any>): boolean {
