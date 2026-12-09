@@ -2,7 +2,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { defineKeymap } from '../core';
-import { useVimState, VimKeys } from './VimKeys';
+import { useVimState } from './context';
+import { VimKeys } from './VimKeys';
 
 const mk = (over: Partial<{ top: () => void; next: () => void }> = {}) => {
   const next = over.next ?? vi.fn();

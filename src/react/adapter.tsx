@@ -6,26 +6,40 @@ import { useEffect, useRef } from 'react';
 /** Long enough to type two keys of a sequence, short enough to feel prompt. */
 export const SEQUENCE_MS = 1000;
 
-/** One TanStack registration. `inFields` lets a key such as Escape fire inside a field. */
-export function Bind(props: { keys: Keys; enabled: boolean; inFields?: boolean; run: () => void }) {
+/**
+ * One TanStack registration. `inFields` lets a key such as Escape fire inside a field. The browser keeps the key
+ * unless `run` calls `preventDefault`, so a key a binding does not act on stays the browser's.
+ */
+export function Bind(props: {
+  keys: Keys;
+  enabled: boolean;
+  inFields?: boolean;
+  run: (event: KeyboardEvent) => void;
+}) {
   const chords = parseKeys(props.keys);
   const keys = (chords.length === 1 ? chords[0] : chords) as never;
   useHotkey(keys, props.run, {
     enabled: props.enabled,
     ignoreInputs: props.inFields ? false : 'auto',
+    preventDefault: false,
     ...(chords.length > 1 ? { timeout: SEQUENCE_MS } : {}),
   } as never);
   return null;
 }
 
 /** While `on`, consume every key except Ctrl, Meta and Alt chords; Enter and Escape answer the prompt. */
-export function Swallow(props: { on: boolean; onEnter: () => void; onEscape: () => void }) {
+export function Swallow(props: {
+  on: boolean;
+  blocked?: () => boolean;
+  onEnter: () => void;
+  onEscape: () => void;
+}) {
   const latest = useRef(props);
   latest.current = props;
   useEffect(() => {
     if (!props.on) return;
     const handler = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || latest.current.blocked?.()) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       if (e.repeat) return;
