@@ -7,12 +7,7 @@ import { useEffect, useRef } from 'react';
 export const SEQUENCE_MS = 1000;
 
 /** One TanStack registration. `inFields` lets a key such as Escape fire inside a field. */
-export function Bind(props: {
-  keys: Keys;
-  enabled: boolean;
-  inFields?: boolean;
-  run: () => void;
-}) {
+export function Bind(props: { keys: Keys; enabled: boolean; inFields?: boolean; run: () => void }) {
   const chords = parseKeys(props.keys);
   const keys = (chords.length === 1 ? chords[0] : chords) as never;
   useHotkey(keys, props.run, {

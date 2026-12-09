@@ -84,7 +84,9 @@ describe('rows by view and vim state', () => {
   });
   it('lists help-only entries', () => {
     expect(
-      whichKeyRows(viewKeymap, 'normal', { view: 'image' }).some((r) => r.help === 'help only entry'),
+      whichKeyRows(viewKeymap, 'normal', { view: 'image' }).some(
+        (r) => r.help === 'help only entry',
+      ),
     ).toBe(true);
   });
   it('says INSERT while typing', () => {

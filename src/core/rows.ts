@@ -58,7 +58,10 @@ export function helpSections(km: Keymap<any>, opts: RowOptions = {}): Section[] 
   for (const b of km.bindings) {
     if (!isLive(b, opts)) continue;
     const title = b.section ?? UNSECTIONED;
-    bySection.set(title, [...(bySection.get(title) ?? []), { keys: bindingLabel(b), help: b.help }]);
+    bySection.set(title, [
+      ...(bySection.get(title) ?? []),
+      { keys: bindingLabel(b), help: b.help },
+    ]);
   }
   const other = bySection.get(UNSECTIONED);
   bySection.delete(UNSECTIONED);

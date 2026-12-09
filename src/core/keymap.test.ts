@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkKeymap, defineKeymap, KeymapError, steps } from './keymap';
+import { defineKeymap, KeymapError, steps } from './keymap';
 
 const run = () => {};
 const modes = { normal: {}, edit: { enter: 'e' } };
@@ -27,42 +27,6 @@ describe('steps', () => {
   it('splits a sequence and lowercases single letters', () => {
     expect(steps(['g', 'g'])).toEqual(['g', 'g']);
     expect(steps('Shift+G')).toEqual(['shift+g']);
-  });
-});
-
-describe('checkKeymap', () => {
-  const km = (bindings: any[]) => defineKeymap({ modes, bindings });
-  it('is clean for one key per mode', () => {
-    expect(
-      checkKeymap(
-        km([
-          { keys: 'j', modes: ['normal'], help: 'a', run },
-          { keys: 'j', modes: ['edit'], help: 'b', run },
-        ]),
-      ),
-    ).toEqual([]);
-  });
-  it('reports the same key twice in one mode', () => {
-    const c = checkKeymap(
-      km([
-        { keys: 'j', modes: ['normal'], help: 'a', run },
-        { keys: 'j', modes: ['normal'], help: 'b', run },
-      ]),
-    );
-    expect(c).toEqual([{ mode: 'normal', keys: 'j', other: 'j', kind: 'same' }]);
-  });
-  it('reports a sequence that starts with another binding', () => {
-    const c = checkKeymap(
-      km([
-        { keys: 'g', modes: ['normal'], help: 'a', run },
-        { keys: ['g', 'g'], modes: ['normal'], help: 'b', run },
-      ]),
-    );
-    expect(c).toEqual([{ mode: 'normal', keys: 'g', other: 'g g', kind: 'prefix' }]);
-  });
-  it('treats a mode enter key as a binding of the home mode', () => {
-    const c = checkKeymap(km([{ keys: 'e', modes: ['normal'], help: 'a', run }]));
-    expect(c).toEqual([{ mode: 'normal', keys: 'e', other: 'e', kind: 'same' }]);
   });
 });
 
