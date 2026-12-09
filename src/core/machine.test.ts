@@ -8,8 +8,8 @@ const setup = () => {
   const km = defineKeymap<{ id: string }>({
     modes: { normal: {}, edit: { enter: 'e' }, decide: { enter: 'd' } },
     bindings: [
-      { keys: 'j', modes: ['normal'], help: 'next', run: (c) => seen.push(c.count) },
-      { keys: 'n', modes: ['normal'], help: 'new', count: false, run: (c) => seen.push(c.count) },
+      { keys: 'j', modes: ['normal'], help: 'next', count: true, run: (c) => seen.push(c.count) },
+      { keys: 'n', modes: ['normal'], help: 'new', run: (c) => seen.push(c.count) },
       { keys: 'm', modes: ['decide'], help: 'merge', confirm: { prompt: 'Merge?' }, run: merged },
     ],
   });
@@ -18,44 +18,110 @@ const setup = () => {
 
 describe('machine', () => {
   it('starts in the home mode with no count', () => {
-    expect(setup().m.state()).toEqual({ mode: 'normal', count: 0, pending: null });
+    expect(setup().m.state()).toEqual({ mode: 'normal', count: 0, pending: null, typing: false });
   });
   it('builds a count from digits, ignores a lone zero, and caps it', () => {
     const { m } = setup();
-    m.digit(0);
+    m.digit(0, { startsCount: true });
     expect(m.state().count).toBe(0);
-    m.digit(1);
-    m.digit(0);
+    m.digit(1, { startsCount: true });
+    m.digit(0, { startsCount: true });
     expect(m.state().count).toBe(10);
-    m.digit(9);
-    m.digit(9);
-    m.digit(9);
+    m.digit(9, { startsCount: true });
+    m.digit(9, { startsCount: true });
+    m.digit(9, { startsCount: true });
     expect(m.state().count).toBe(COUNT_MAX);
   });
   it('passes the count to a binding once, then clears it', () => {
     const { m, km, seen } = setup();
-    m.digit(3);
+    m.digit(3, { startsCount: true });
     m.fire(km.bindings[0]!);
     m.fire(km.bindings[0]!);
     expect(seen).toEqual([3, 1]);
     expect(m.state().count).toBe(0);
   });
-  it('lets count:false ignore and clear the count', () => {
+  it('ignores and clears the count for a binding that is not counted', () => {
     const { m, km, seen } = setup();
-    m.digit(5);
+    m.digit(5, { startsCount: true });
     m.fire(km.bindings[1]!);
     expect(seen).toEqual([1]);
     expect(m.state().count).toBe(0);
   });
-  it('ignores digits outside the home mode', () => {
+  it('starts a count only when told a counted binding is live', () => {
+    const { m } = setup();
+    expect(m.digit(3, { startsCount: false })).toBe(false);
+    expect(m.state().count).toBe(0);
+    expect(m.digit(3, { startsCount: true })).toBe(true);
+    expect(m.digit(0, { startsCount: false })).toBe(true); // continues 3 -> 30
+    expect(m.state().count).toBe(30);
+  });
+  it('never starts a count with zero', () => {
+    const { m } = setup();
+    expect(m.digit(0, { startsCount: true })).toBe(false);
+  });
+  it('counts in any mode when asked to', () => {
     const { m } = setup();
     m.enter('edit');
-    m.digit(4);
+    expect(m.digit(2, { startsCount: true })).toBe(true);
+    expect(m.state().count).toBe(2);
+  });
+  it('passes the pressed key to the binding', () => {
+    const seen: string[] = [];
+    const km = defineKeymap({
+      modes: { normal: {} },
+      bindings: [{ keys: '1', modes: ['normal'], help: 'rate', run: (c) => seen.push(c.key) }],
+    });
+    const m = createMachine(km, () => ({}));
+    m.fire(km.bindings[0]!, '1');
+    m.fire(km.bindings[0]!);
+    expect(seen).toEqual(['1', '1']);
+  });
+  it('tracks typing without changing the mode', () => {
+    const { m } = setup();
+    m.enter('edit');
+    m.setTyping(true);
+    expect(m.state()).toMatchObject({ mode: 'edit', typing: true });
+    m.setTyping(false);
+    expect(m.state().typing).toBe(false);
+  });
+  it('keeps typing across a mode change and a reset', () => {
+    const { m } = setup();
+    m.setTyping(true);
+    m.enter('edit');
+    m.reset();
+    expect(m.state().typing).toBe(true);
+  });
+  it('clears a count on demand and ignores a digit while a confirm is pending', () => {
+    const { m, km } = setup();
+    m.digit(4, { startsCount: true });
+    m.clearCount();
     expect(m.state().count).toBe(0);
+    m.enter('decide');
+    m.fire(km.bindings[2]!);
+    expect(m.digit(5, { startsCount: true })).toBe(false);
+  });
+  it('runs a confirmed binding with the key it was fired with', () => {
+    const seen: string[] = [];
+    const km = defineKeymap({
+      modes: { normal: {} },
+      bindings: [
+        {
+          keys: 'x',
+          modes: ['normal'],
+          help: 'x',
+          confirm: { prompt: 'Sure?' },
+          run: (c) => seen.push(c.key),
+        },
+      ],
+    });
+    const m = createMachine(km, () => ({}));
+    m.fire(km.bindings[0]!, 'y');
+    m.accept();
+    expect(seen).toEqual(['y']);
   });
   it('clears a count when the mode changes', () => {
     const { m } = setup();
-    m.digit(7);
+    m.digit(7, { startsCount: true });
     m.enter('edit');
     expect(m.state()).toMatchObject({ mode: 'edit', count: 0 });
   });
@@ -97,9 +163,9 @@ describe('machine', () => {
     const { m } = setup();
     const fn = vi.fn();
     const off = m.subscribe(fn);
-    m.digit(1);
+    m.digit(1, { startsCount: true });
     off();
-    m.digit(2);
+    m.digit(2, { startsCount: true });
     expect(fn).toHaveBeenCalledTimes(1);
   });
 });

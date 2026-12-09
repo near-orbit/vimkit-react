@@ -46,6 +46,7 @@ export function VimKeys<H>({ keymap, host, enabled = true, children }: VimKeysPr
   }, [enabled, machine]);
 
   const active = enabled && !state.pending;
+  const countedBindingLive = keymap.bindings.some((b) => b.count && b.modes.includes(state.mode));
   const onEscape = () => {
     const el = document.activeElement;
     if (isField(el)) return void (el as HTMLElement).blur();
@@ -77,7 +78,7 @@ export function VimKeys<H>({ keymap, host, enabled = true, children }: VimKeysPr
           key={`digit-${d}`}
           keys={d}
           enabled={active && state.mode === keymap.home}
-          run={() => machine.digit(Number(d))}
+          run={() => machine.digit(Number(d), { startsCount: countedBindingLive })}
         />
       ))}
       <Bind keys="Escape" enabled={enabled && !state.pending} inFields run={onEscape} />
