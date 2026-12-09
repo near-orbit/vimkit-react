@@ -12,6 +12,7 @@ import {
   getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table'
+import { useTableKeys } from '@/keys/useTableKeys'
 import { cn } from '@/lib/utils'
 import { useTableUrlState } from '@/hooks/use-table-url-state'
 import {
@@ -27,6 +28,7 @@ import { priorities, statuses } from '../data/data'
 import { type Task } from '../data/schema'
 import { DataTableBulkActions } from './data-table-bulk-actions'
 import { tasksColumns as columns } from './tasks-columns'
+import { useTasks } from './tasks-provider'
 
 const route = getRouteApi('/_authenticated/tasks/')
 
@@ -35,6 +37,8 @@ type DataTableProps = {
 }
 
 export function TasksTable({ data }: DataTableProps) {
+  // Rows live here so the keys can approve and delete them (the data is fake)
+  const [rows, setRows] = useState(data)
   // Local UI-only states
   const [rowSelection, setRowSelection] = useState({})
   const [sorting, setSorting] = useState<SortingState>([])
@@ -67,7 +71,7 @@ export function TasksTable({ data }: DataTableProps) {
 
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
-    data,
+    data: rows,
     columns,
     state: {
       sorting,
@@ -97,6 +101,28 @@ export function TasksTable({ data }: DataTableProps) {
     onPaginationChange,
     onGlobalFilterChange,
     onColumnFiltersChange,
+  })
+
+  const { setOpen, setCurrentRow } = useTasks()
+  const cursor = useTableKeys({
+    table,
+    onOpen: (item) => {
+      setCurrentRow(item)
+      setOpen('update')
+    },
+    onCreate: () => setOpen('create'),
+    onApprove: (picked) => {
+      const ids = new Set(picked.map((item) => item.id))
+      setRows((all) =>
+        all.map((item) =>
+          ids.has(item.id) ? { ...item, status: 'done' } : item
+        )
+      )
+    },
+    onRemove: (picked) => {
+      const ids = new Set(picked.map((item) => item.id))
+      setRows((all) => all.filter((item) => !ids.has(item.id)))
+    },
   })
 
   const pageCount = table.getPageCount()
@@ -156,10 +182,12 @@ export function TasksTable({ data }: DataTableProps) {
           </TableHeader>
           <TableBody>
             {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
+              table.getRowModel().rows.map((row, index) => (
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() && 'selected'}
+                  data-cursor={index === cursor || undefined}
+                  className='data-[cursor]:outline-2 data-[cursor]:-outline-offset-2 data-[cursor]:outline-ring'
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell

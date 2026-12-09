@@ -11,6 +11,7 @@ import {
   getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table'
+import { useTableKeys } from '@/keys/useTableKeys'
 import { cn } from '@/lib/utils'
 import { type NavigateFn, useTableUrlState } from '@/hooks/use-table-url-state'
 import {
@@ -26,6 +27,7 @@ import { roles } from '../data/data'
 import { type User } from '../data/schema'
 import { DataTableBulkActions } from './data-table-bulk-actions'
 import { usersColumns as columns } from './users-columns'
+import { useUsers } from './users-provider'
 
 type DataTableProps = {
   data: User[]
@@ -34,6 +36,8 @@ type DataTableProps = {
 }
 
 export function UsersTable({ data, search, navigate }: DataTableProps) {
+  // Rows live here so the keys can approve and delete them (the data is fake)
+  const [rows, setRows] = useState(data)
   // Local UI-only states
   const [rowSelection, setRowSelection] = useState({})
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
@@ -65,7 +69,7 @@ export function UsersTable({ data, search, navigate }: DataTableProps) {
 
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
-    data,
+    data: rows,
     columns,
     state: {
       sorting,
@@ -86,6 +90,28 @@ export function UsersTable({ data, search, navigate }: DataTableProps) {
     getSortedRowModel: getSortedRowModel(),
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues(),
+  })
+
+  const { setOpen, setCurrentRow } = useUsers()
+  const cursor = useTableKeys({
+    table,
+    onOpen: (item) => {
+      setCurrentRow(item)
+      setOpen('edit')
+    },
+    onCreate: () => setOpen('add'),
+    onApprove: (picked) => {
+      const ids = new Set(picked.map((item) => item.id))
+      setRows((all) =>
+        all.map((item) =>
+          ids.has(item.id) ? { ...item, status: 'active' } : item
+        )
+      )
+    },
+    onRemove: (picked) => {
+      const ids = new Set(picked.map((item) => item.id))
+      setRows((all) => all.filter((item) => !ids.has(item.id)))
+    },
   })
 
   useEffect(() => {
@@ -151,11 +177,12 @@ export function UsersTable({ data, search, navigate }: DataTableProps) {
           </TableHeader>
           <TableBody>
             {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
+              table.getRowModel().rows.map((row, index) => (
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() && 'selected'}
-                  className='group/row'
+                  data-cursor={index === cursor || undefined}
+                  className='group/row data-[cursor]:outline-2 data-[cursor]:-outline-offset-2 data-[cursor]:outline-ring'
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell
