@@ -5,10 +5,14 @@ export type When = 'vim' | 'always' | 'plain';
 
 export interface Ctx<H> {
   host: H;
-  count: number;
+  count: number; // 1 when none was typed
+  counted: boolean; // a count was typed: `1G` against `G`
   mode: string;
   key: string;
 }
+
+/** Returning `false` means the key was not handled, so it stays the browser's. */
+export type Handler<H> = (ctx: Ctx<H>) => void | false;
 
 export interface Binding<H = unknown> {
   keys: Keys;
@@ -24,7 +28,7 @@ export interface Binding<H = unknown> {
   late?: boolean; // runs after other handlers had the key, and not at all if one prevented its default
   after?: boolean; // a sequence whose first key already acted through a shorter binding
   command?: string;
-  run?: (ctx: Ctx<H>) => void; // neither run nor command: a help-only row
+  run?: Handler<H>; // neither run nor command: a help-only row
 }
 
 export interface ModeDef {

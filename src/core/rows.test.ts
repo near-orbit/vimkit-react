@@ -22,14 +22,14 @@ describe('rows', () => {
     expect(modeLabel(km, 'edit')).toBe('EDIT');
   });
   it('lists the home mode with the keys that enter other modes', () => {
-    expect(whichKeyRows(km, 'normal')).toEqual([
+    expect(whichKeyRows(km, 'normal').map(({ keys, help }) => ({ keys, help }))).toEqual([
       { keys: 'j', help: 'next' },
       { keys: 'g g', help: 'top' },
       { keys: 'e', help: 'Edit' },
     ]);
   });
   it('lists another mode with Esc to go home', () => {
-    expect(whichKeyRows(km, 'edit')).toEqual([
+    expect(whichKeyRows(km, 'edit').map(({ keys, help }) => ({ keys, help }))).toEqual([
       { keys: 'enter', help: 'type' },
       { keys: 'Esc', help: 'normal' },
     ]);
@@ -69,7 +69,7 @@ const viewKeymap = defineKeymap({
 
 describe('rows by view and vim state', () => {
   it('lists alternates after the first key', () => {
-    expect(whichKeyRows(viewKeymap, 'normal', { view: 'gallery' })[0]).toEqual({
+    expect(whichKeyRows(viewKeymap, 'normal', { view: 'gallery' })[0]).toMatchObject({
       keys: 'h / arrowleft',
       help: 'left',
     });
@@ -96,5 +96,55 @@ describe('rows by view and vim state', () => {
   it('groups help by section in order of first appearance, unsectioned last', () => {
     const sections = helpSections(viewKeymap, { view: 'gallery' });
     expect(sections.map((s) => s.title)).toEqual(['Move', 'Other']);
+  });
+});
+
+const asWritten = defineKeymap({
+  modes: { normal: {}, edit: { enter: 'e', label: 'Edit' } },
+  bindings: [
+    { keys: 'ctrl+d', alt: ['ArrowLeft'], modes: ['normal'], when: 'always', help: 'down', run },
+    { keys: 'g g', modes: ['normal'], help: 'top', run },
+    { keys: 'Enter', modes: ['edit'], inFields: true, help: 'save', run },
+    { keys: 'j', modes: ['edit'], help: 'next', run },
+  ],
+});
+
+describe('rows for a help screen', () => {
+  it('keep every trigger as written, keys first then alternates', () => {
+    const [down, top] = whichKeyRows(asWritten, 'normal');
+    expect(down?.triggers).toEqual(['ctrl+d', 'ArrowLeft']);
+    expect(top?.triggers).toEqual(['g g']);
+  });
+  it('carry when and the binding', () => {
+    const [down, top] = whichKeyRows(asWritten, 'normal');
+    expect(down?.when).toBe('always');
+    expect(top?.when).toBe('vim');
+    expect(down?.binding).toBe(asWritten.bindings[0]);
+  });
+  it('run each trigger through format before joining', () => {
+    const capitalise = (w: string) => w.replace(/^ctrl\+/, 'Ctrl-').replace(/^arrow/i, 'Arrow');
+    const [down] = whichKeyRows(asWritten, 'normal', { format: capitalise });
+    expect(down?.keys).toBe('Ctrl-d / ArrowLeft');
+    expect(down?.triggers).toEqual(['ctrl+d', 'ArrowLeft']);
+  });
+  it('leave out the Esc row on request', () => {
+    expect(whichKeyRows(asWritten, 'edit').map((r) => r.help)).toEqual(['next', 'normal']);
+    expect(whichKeyRows(asWritten, 'edit', { esc: false }).map((r) => r.help)).toEqual(['next']);
+  });
+  it('list the inFields bindings of a mode only when typing is true', () => {
+    expect(whichKeyRows(asWritten, 'edit', { typing: true }).map((r) => r.help)).toEqual(['save']);
+    expect(whichKeyRows(asWritten, 'edit', { typing: false }).map((r) => r.help)).toEqual([
+      'next',
+      'normal',
+    ]);
+  });
+  it('pass the options through helpSections and carry when on each row', () => {
+    const upper = (w: string) => w.toUpperCase();
+    const rows = helpSections(asWritten, { format: upper }).flatMap((s) => s.rows);
+    expect(rows.map((r) => r.keys)).toEqual(['CTRL+D / ARROWLEFT', 'G G', 'J']);
+    expect(rows.map((r) => r.when)).toEqual(['always', 'vim', 'vim']);
+    expect(
+      helpSections(asWritten, { typing: true }).flatMap((s) => s.rows.map((r) => r.help)),
+    ).toEqual(['save']);
   });
 });

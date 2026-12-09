@@ -8,8 +8,14 @@ const setup = () => {
   const km = defineKeymap<{ id: string }>({
     modes: { normal: {}, edit: { enter: 'e' }, decide: { enter: 'd' } },
     bindings: [
-      { keys: 'j', modes: ['normal'], help: 'next', count: true, run: (c) => seen.push(c.count) },
-      { keys: 'n', modes: ['normal'], help: 'new', run: (c) => seen.push(c.count) },
+      {
+        keys: 'j',
+        modes: ['normal'],
+        help: 'next',
+        count: true,
+        run: (c) => void seen.push(c.count),
+      },
+      { keys: 'n', modes: ['normal'], help: 'new', run: (c) => void seen.push(c.count) },
       { keys: 'm', modes: ['decide'], help: 'merge', confirm: { prompt: 'Merge?' }, run: merged },
     ],
   });
@@ -69,7 +75,7 @@ describe('machine', () => {
     const seen: string[] = [];
     const km = defineKeymap({
       modes: { normal: {} },
-      bindings: [{ keys: '1', modes: ['normal'], help: 'rate', run: (c) => seen.push(c.key) }],
+      bindings: [{ keys: '1', modes: ['normal'], help: 'rate', run: (c) => void seen.push(c.key) }],
     });
     const m = createMachine(km, () => ({}));
     m.fire(km.bindings[0]!, '1');
@@ -110,7 +116,7 @@ describe('machine', () => {
           modes: ['normal'],
           help: 'x',
           confirm: { prompt: 'Sure?' },
-          run: (c) => seen.push(c.key),
+          run: (c) => void seen.push(c.key),
         },
       ],
     });
@@ -167,5 +173,32 @@ describe('machine', () => {
     off();
     m.digit(2, { startsCount: true });
     expect(fn).toHaveBeenCalledTimes(1);
+  });
+  it('tells a typed count from none, and returns false when a handler declines', () => {
+    const seen: { count: number; counted: boolean }[] = [];
+    const km = defineKeymap({
+      modes: { normal: {} },
+      bindings: [
+        {
+          keys: 'G',
+          modes: ['normal'],
+          help: 'last',
+          count: true,
+          run: ({ count, counted }) => void seen.push({ count, counted }),
+        },
+        { keys: 'x', modes: ['normal'], help: 'decline', run: () => false },
+        { keys: 'y', modes: ['normal'], help: 'handle', run: () => {} },
+      ],
+    });
+    const m = createMachine(km, () => ({}));
+    m.fire(km.bindings[0]!);
+    m.digit(1, { startsCount: true });
+    m.fire(km.bindings[0]!);
+    expect(seen).toEqual([
+      { count: 1, counted: false },
+      { count: 1, counted: true },
+    ]);
+    expect(m.fire(km.bindings[1]!)).toBe(false);
+    expect(m.fire(km.bindings[2]!)).toBe(true);
   });
 });

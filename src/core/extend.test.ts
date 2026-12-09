@@ -16,27 +16,12 @@ const extra = (over: object) =>
 
 describe('extendKeymap', () => {
   it('appends a new binding', () => {
-    const r = extendKeymap(km, [extra({})]);
-    expect(r.keymap.bindings).toHaveLength(3);
-    expect(r.dropped).toEqual([]);
+    expect(extendKeymap(km, [extra({})]).keymap.bindings).toHaveLength(3);
   });
-  it('drops an extra binding on a key the keymap already uses in the same cell', () => {
-    const r = extendKeymap(km, [extra({ keys: 'j' })]);
-    expect(r.keymap.bindings).toHaveLength(2);
-    expect(r.dropped).toHaveLength(1);
-  });
-  it('drops an extra that repeats a mode enter key', () => {
-    expect(extendKeymap(km, [extra({ keys: 'e' })]).dropped).toHaveLength(1);
-  });
-  it('keeps an extra on the same key in another view', () => {
-    const two = defineKeymap({
-      views: ['a', 'b'],
-      modes: { normal: {} },
-      bindings: [{ keys: 'x', modes: ['normal'], views: ['a'], help: 'x', run }],
-    });
-    const r = extendKeymap(two, [extra({ keys: 'x', views: ['b'] })]);
-    expect(r.dropped).toEqual([]);
-    expect(r.keymap.bindings).toHaveLength(2);
+  it('keeps an extra on a key the keymap already uses, and drops nothing', () => {
+    const r = extendKeymap(km, [extra({ keys: 'j' }), extra({ keys: 'e' })]);
+    expect(r.keymap.bindings).toHaveLength(4);
+    expect(r).not.toHaveProperty('dropped');
   });
   it('throws for an extra that names an unknown mode', () => {
     expect(() => extendKeymap(km, [extra({ modes: ['nope'] })])).toThrow(KeymapError);

@@ -47,20 +47,46 @@ describe('extra bindings', () => {
     await user.keyboard('q');
     expect(q).toHaveBeenCalledTimes(1);
   });
-  it('drops an extra binding that repeats a keymap key and warns once', async () => {
+  it('lets the keymap win on a key it uses in this view, and warns about nothing', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { km, next } = setup();
     const dup = vi.fn();
     const user = userEvent.setup();
     render(<VimKeys keymap={km} host={{}} extra={[bind({ keys: 'j', run: dup })]} />);
-    await user.keyboard('j');
-    await user.keyboard('j');
+    await user.keyboard('jj');
     expect(next).toHaveBeenCalledTimes(2);
     expect(dup).not.toHaveBeenCalled();
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn).toHaveBeenCalledWith(
-      'vimkit: extra binding "j" repeats a key of the keymap and was dropped',
+    expect(warn).not.toHaveBeenCalled();
+  });
+  it('runs an extra on a key the keymap uses only in other views', async () => {
+    const inA = vi.fn();
+    const extra = vi.fn();
+    const km = defineKeymap({
+      views: ['a', 'b'],
+      modes: { normal: {} },
+      bindings: [{ keys: 'j', modes: ['normal'], views: ['a'], help: 'next', run: inA }],
+    });
+    const user = userEvent.setup();
+    const ui = (view: string) => (
+      <VimKeys keymap={km} host={{}} view={view} extra={[bind({ keys: 'j', run: extra })]} />
     );
+    const { rerender } = render(ui('a'));
+    await user.keyboard('j');
+    expect([inA.mock.calls.length, extra.mock.calls.length]).toEqual([1, 0]);
+    rerender(ui('b'));
+    await user.keyboard('j');
+    expect([inA.mock.calls.length, extra.mock.calls.length]).toEqual([1, 1]);
+  });
+  it('lets the keymap win on a mode enter key too', async () => {
+    const entered = vi.fn();
+    const km = defineKeymap({
+      modes: { normal: {}, edit: { enter: 'e' } },
+      bindings: [],
+    });
+    const user = userEvent.setup();
+    render(<VimKeys keymap={km} host={{}} extra={[bind({ keys: 'e', run: entered })]} />);
+    await user.keyboard('e');
+    expect(entered).not.toHaveBeenCalled();
   });
   it('follows a change of extra bindings between renders', async () => {
     const { km } = setup();

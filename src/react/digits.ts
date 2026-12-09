@@ -22,8 +22,9 @@ export function digitBindings<H>(props: {
     if (!(count > 0 || registry.countedLive || owner)) return [];
     const run = (event: KeyboardEvent) => {
       if (owner && machine.state().count === 0) {
-        event.preventDefault();
-        return machine.fire({ ...owner.binding, run: owner.handler }, event.key);
+        if (machine.fire({ ...owner.binding, run: owner.handler }, event.key))
+          event.preventDefault();
+        return;
       }
       if (machine.digit(Number(d), { startsCount: registry.countedLive })) event.preventDefault();
     };

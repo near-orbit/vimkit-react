@@ -14,6 +14,13 @@ const keymapOf = (next: () => void, save: () => void) =>
       { keys: 'Enter', modes: ['normal'], help: 'save', inFields: true, run: save },
     ],
   });
+const Rows = () => (
+  <output aria-label="rows">
+    {useVim()
+      .rows.map((r) => r.help)
+      .join(',')}
+  </output>
+);
 const Probe = () => {
   const v = useVim();
   return <output aria-label="probe">{`${v.label}|${v.state.typing}`}</output>;
@@ -26,6 +33,7 @@ const setup = () => {
   const ui = (
     <VimKeys keymap={km} host={{}}>
       <Probe />
+      <Rows />
       <input aria-label="f" />
       <div contentEditable aria-label="rich" suppressContentEditableWarning />
     </VimKeys>
@@ -105,5 +113,13 @@ describe('typing', () => {
     await user.keyboard('j');
     expect(next).toHaveBeenCalledTimes(1);
     expect(await screen.findByText('NORMAL|false')).toBeTruthy();
+  });
+  it('lists the inFields rows while typing and the others otherwise', async () => {
+    const { ui } = setup();
+    render(ui);
+    expect(screen.getByLabelText('rows').textContent).toBe('next');
+    screen.getByLabelText('f').focus();
+    await screen.findByText('INSERT|true');
+    expect(screen.getByLabelText('rows').textContent).toBe('save');
   });
 });

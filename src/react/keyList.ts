@@ -1,9 +1,9 @@
 import type { Machine, VimState } from '../core/machine';
-import type { Keymap } from '../core/types';
+import type { Binding, Keymap } from '../core/types';
 import type { KeyBinding } from './adapter';
 import { digitBindings } from './digits';
 import type { Commands } from './handlers';
-import { register } from './registrations';
+import { registerWithExtra } from './registrations';
 import { isField, isTyping } from './typing';
 
 type Guard = (run: (event: KeyboardEvent) => void) => (event: KeyboardEvent) => void;
@@ -11,7 +11,8 @@ type Guard = (run: (event: KeyboardEvent) => void) => (event: KeyboardEvent) => 
 export interface KeyListInput<H> {
   machine: Machine;
   state: VimState;
-  keymap: Keymap<H>; // the keymap with host extras
+  keymap: Keymap<H>;
+  extra: readonly Binding<H>[];
   view?: string;
   vim: boolean;
   commands?: Commands<H>;
@@ -32,14 +33,13 @@ export function keyList<H>(p: KeyListInput<H>): KeyBinding[] {
     });
 
   for (const typing of [false, true]) {
-    const registry = register(p.keymap, { ...p, mode: state.mode, typing });
+    const registry = registerWithExtra(p.keymap, p.extra, { ...p, mode: state.mode, typing });
     for (const { trigger, binding, handler } of registry.regs)
       out.push({
         keys: trigger,
         late: binding.late,
         run: whenTyping(typing, (event) => {
-          event.preventDefault();
-          machine.fire({ ...binding, run: handler }, event.key);
+          if (machine.fire({ ...binding, run: handler }, event.key)) event.preventDefault();
         }),
       });
     out.push(

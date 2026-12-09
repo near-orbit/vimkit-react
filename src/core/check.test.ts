@@ -56,9 +56,8 @@ describe('checkKeymap by cell', () => {
     const c = checkKeymap(m([bind({ keys: 'e', views: ['a'] })]));
     expect(c.some((x) => x.kind === 'same' && x.view === 'a')).toBe(true);
   });
-  it('reports a counted binding next to a digit binding in the same cell', () => {
-    const c = checkKeymap(m([bind({ count: true }), bind({ keys: '3' })]));
-    expect(c.some((x) => x.kind === 'digit')).toBe(true);
+  it('accepts a counted binding next to a digit binding: the digit wins until a count has begun', () => {
+    expect(checkKeymap(m([bind({ count: true }), bind({ keys: '3' })]))).toEqual([]);
   });
   it('reports a command the host does not handle, only when commands is given', () => {
     const km = m([bind({ run: undefined, command: 'left' })]);

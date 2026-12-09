@@ -20,6 +20,8 @@ export interface VimKeysSettings<H> {
   extra?: readonly Binding<H>[]; // bindings the host builds each render
   blocked?: () => boolean; // true while a dialog or a picker owns the keyboard
   yieldTo?: string; // selector of elements that keep Enter and Space
+  mode?: string; // set: the host owns the mode, and entering or leaving one only calls `onModeChange`
+  onModeChange?: (mode: string) => void;
 }
 
 export interface VimKeysApi {
@@ -34,10 +36,6 @@ export interface VimKeysApi {
 
 const NO_EXTRA: readonly never[] = [];
 
-const inProduction = (): boolean =>
-  (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV ===
-  'production';
-
 /** Registers the keymap's keys and returns the state a mode badge or a which-key panel needs. Needs no provider. */
 export function useVimKeys<H>({
   keymap,
@@ -49,23 +47,16 @@ export function useVimKeys<H>({
   extra = NO_EXTRA,
   blocked,
   yieldTo,
+  mode,
+  onModeChange,
 }: VimKeysSettings<H>): VimKeysApi {
   const hostRef = useRef(host);
   hostRef.current = host;
   // The machine follows the keymap, not `extra`, which changes every render and must not reset the mode.
   const machine = useMemo(() => createMachine(keymap, () => hostRef.current), [keymap]);
+  machine.control({ mode, onModeChange });
   const state = useSyncExternalStore(machine.subscribe, machine.state, machine.state);
-  const { keymap: effective, dropped } = extendKeymap(keymap, extra);
-  const warned = useRef(new Set<string>());
-  useEffect(() => {
-    if (inProduction()) return;
-    for (const b of dropped) {
-      const keys = [b.keys].flat().join(' ');
-      if (warned.current.has(keys)) continue;
-      warned.current.add(keys);
-      console.warn(`vimkit: extra binding "${keys}" repeats a key of the keymap and was dropped`);
-    }
-  });
+  const { keymap: effective } = extendKeymap(keymap, extra);
 
   useTyping(machine.setTyping);
   useEffect(() => {
@@ -78,7 +69,8 @@ export function useVimKeys<H>({
   const list = keyList({
     machine,
     state,
-    keymap: effective,
+    keymap,
+    extra,
     view,
     vim,
     commands,
@@ -99,6 +91,6 @@ export function useVimKeys<H>({
     view,
     vim,
     label: modeLabel(effective, state.mode, state.typing),
-    rows: whichKeyRows(effective, state.mode, { view, vim }),
+    rows: whichKeyRows(effective, state.mode, { view, vim, typing: state.typing }),
   };
 }
