@@ -25,7 +25,7 @@ type Step = { expect: Expected } & (
   | { vim: boolean }
 );
 const vectors = vectorFile as unknown as {
-  keymap: Parameters<typeof defineKeymap>[0] & { bindings: { command: string }[] };
+  keymap: { bindings: { command: string }[] };
   cases: { name: string; steps: Step[] }[];
 };
 
@@ -78,9 +78,11 @@ function watchConsumed() {
   };
 }
 
-function runCase(steps: Step[]) {
+function runCase() {
   const fired: Fired[] = [];
-  const keymap = defineKeymap(vectors.keymap) as Keymap<unknown>;
+  const keymap = defineKeymap(
+    vectors.keymap as Parameters<typeof defineKeymap>[0],
+  ) as Keymap<unknown>;
   const commands: Commands<unknown> = Object.fromEntries(
     vectors.keymap.bindings.map(({ command }) => [
       command,
@@ -157,7 +159,7 @@ describe('shared conformance vectors', () => {
   });
 
   it.each(vectors.cases.map((c) => [c.name, c.steps] as const))('%s', async (_name, steps) => {
-    const session = runCase(steps);
+    const session = runCase();
     try {
       for (const [i, step] of steps.entries()) await session.run(step, `step ${i + 1}`);
     } finally {
