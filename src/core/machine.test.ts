@@ -6,11 +6,11 @@ const setup = () => {
   const seen: number[] = [];
   const merged = vi.fn();
   const km = defineKeymap<{ id: string }>({
-    modes: { normal: {}, edit: { enter: 'E' }, decide: { enter: 'D' } },
+    modes: { normal: {}, edit: { enter: 'e' }, decide: { enter: 'd' } },
     bindings: [
-      { keys: 'J', modes: ['normal'], help: 'next', run: (c) => seen.push(c.count) },
-      { keys: 'N', modes: ['normal'], help: 'new', count: false, run: (c) => seen.push(c.count) },
-      { keys: 'M', modes: ['decide'], help: 'merge', confirm: { prompt: 'Merge?' }, run: merged },
+      { keys: 'j', modes: ['normal'], help: 'next', run: (c) => seen.push(c.count) },
+      { keys: 'n', modes: ['normal'], help: 'new', count: false, run: (c) => seen.push(c.count) },
+      { keys: 'm', modes: ['decide'], help: 'merge', confirm: { prompt: 'Merge?' }, run: merged },
     ],
   });
   return { m: createMachine(km, () => ({ id: 'host' })), km, seen, merged };

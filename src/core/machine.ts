@@ -1,3 +1,4 @@
+import { steps } from './keymap';
 import type { Binding, Keymap } from './types';
 
 /** Three digits is plenty for "jump 10 items" and keeps a stuck key from queuing thousands. */
@@ -32,7 +33,7 @@ export function createMachine<H>(km: Keymap<H>, host: () => H): Machine {
     listeners.forEach((l) => l());
   };
   const run = (b: Binding<any>, count: number) =>
-    b.run({ host: host(), count: count || 1, mode: state.mode });
+    b.run?.({ host: host(), count: count || 1, mode: state.mode, key: steps(b.keys).at(-1) ?? '' });
 
   return {
     state: () => state,

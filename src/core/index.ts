@@ -2,3 +2,4 @@ export * from './types';
 export * from './keymap';
 export * from './machine';
 export * from './rows';
+export * from './parse';

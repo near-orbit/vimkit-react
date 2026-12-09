@@ -4,17 +4,17 @@ import { helpRows, keyLabel, modeLabel, whichKeyRows } from './rows';
 
 const run = () => {};
 const km = defineKeymap({
-  modes: { normal: {}, edit: { enter: 'E', label: 'Edit' } },
+  modes: { normal: {}, edit: { enter: 'e', label: 'Edit' } },
   bindings: [
-    { keys: 'J', modes: ['normal'], help: 'next', run },
-    { keys: ['G', 'G'], modes: ['normal'], help: 'top', run },
+    { keys: 'j', modes: ['normal'], help: 'next', run },
+    { keys: ['g', 'g'], modes: ['normal'], help: 'top', run },
     { keys: 'Enter', modes: ['edit'], help: 'type', run },
   ],
 });
 
 describe('rows', () => {
   it('labels keys', () => {
-    expect(keyLabel(['G', 'G'])).toBe('g g');
+    expect(keyLabel(['g', 'g'])).toBe('g g');
     expect(keyLabel('Escape')).toBe('Esc');
   });
   it('labels a mode', () => {

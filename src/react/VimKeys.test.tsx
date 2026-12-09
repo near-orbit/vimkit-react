@@ -8,10 +8,10 @@ const mk = (over: Partial<{ top: () => void; next: () => void }> = {}) => {
   const next = over.next ?? vi.fn();
   const top = over.top ?? vi.fn();
   const km = defineKeymap({
-    modes: { normal: {}, edit: { enter: 'E' } },
+    modes: { normal: {}, edit: { enter: 'e' } },
     bindings: [
-      { keys: 'J', modes: ['normal'], help: 'next', run: (c) => next(c.count) },
-      { keys: ['G', 'G'], modes: ['normal'], help: 'top', run: top },
+      { keys: 'j', modes: ['normal'], help: 'next', run: (c) => next(c.count) },
+      { keys: ['g', 'g'], modes: ['normal'], help: 'top', run: top },
     ],
   });
   return { km, next, top };

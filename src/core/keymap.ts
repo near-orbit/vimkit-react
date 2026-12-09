@@ -2,12 +2,17 @@ import type { Binding, Keymap, Keys, ModeDef } from './types';
 
 export class KeymapError extends Error {}
 
-export function steps(keys: Keys): string[] {
-  return (Array.isArray(keys) ? [...keys] : [keys as string]).map((s) => s.toLowerCase());
-}
+import { parseKeys } from './parse';
+
+export const steps = (keys: Keys): string[] => parseKeys(keys).map((s) => s.toLowerCase());
+export const triggers = (b: Binding<any>): string[][] => [
+  steps(b.keys),
+  ...(b.alt ?? []).map(steps),
+];
 
 export function defineKeymap<H>(def: {
   home?: string;
+  views?: string[];
   modes: Record<string, ModeDef>;
   bindings: Binding<H>[];
 }): Keymap<H> {
@@ -18,7 +23,7 @@ export function defineKeymap<H>(def: {
       if (!(m in def.modes))
         throw new KeymapError(`binding "${steps(b.keys).join(' ')}" names unknown mode "${m}"`);
   }
-  return { home, modes: def.modes, bindings: def.bindings };
+  return { home, views: def.views ?? [], modes: def.modes, bindings: def.bindings };
 }
 
 export interface Conflict {

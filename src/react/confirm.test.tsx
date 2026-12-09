@@ -8,10 +8,10 @@ const setup = () => {
   const merge = vi.fn();
   const next = vi.fn();
   const km = defineKeymap({
-    modes: { normal: {}, decide: { enter: 'D' } },
+    modes: { normal: {}, decide: { enter: 'd' } },
     bindings: [
-      { keys: 'M', modes: ['decide'], help: 'merge', confirm: { prompt: 'Merge?' }, run: merge },
-      { keys: 'J', modes: ['normal', 'decide'], help: 'next', run: next },
+      { keys: 'm', modes: ['decide'], help: 'merge', confirm: { prompt: 'Merge?' }, run: merge },
+      { keys: 'j', modes: ['normal', 'decide'], help: 'next', run: next },
     ],
   });
   const Prompt = () => <output aria-label="prompt">{useVimState().pending?.prompt ?? ''}</output>;

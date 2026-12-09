@@ -1,20 +1,28 @@
-export type Chord = string; // TanStack hotkey string: 'J', 'Shift+G', 'Escape', '?'
-export type Keys = Chord | readonly Chord[]; // a chord, or a sequence of chords
+export type Chord = string; // vimkit notation: 'j', 'G' (Shift+G), 'ctrl+d', 'Enter', '?'
+export type Keys = Chord | readonly Chord[]; // a chord, a space-separated sequence, or an array of chords
+
+export type When = 'vim' | 'always' | 'plain';
 
 export interface Ctx<H> {
   host: H;
   count: number;
   mode: string;
+  key: string;
 }
 
 export interface Binding<H = unknown> {
   keys: Keys;
+  alt?: readonly Keys[];
   modes: readonly string[];
+  views?: readonly string[];
+  when?: When; // default 'vim'
   help: string;
   section?: string;
-  count?: boolean; // default true; false ignores and clears the count
+  count?: boolean; // default false
   confirm?: { prompt: string };
-  run: (ctx: Ctx<H>) => void;
+  inFields?: boolean;
+  command?: string;
+  run?: (ctx: Ctx<H>) => void; // neither run nor command: a help-only row
 }
 
 export interface ModeDef {
@@ -24,6 +32,7 @@ export interface ModeDef {
 
 export interface Keymap<H = unknown> {
   home: string;
+  views: readonly string[];
   modes: Readonly<Record<string, ModeDef>>;
   bindings: readonly Binding<H>[];
 }
