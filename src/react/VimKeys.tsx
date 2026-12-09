@@ -9,7 +9,7 @@ import {
 } from 'react';
 import { createMachine, type Machine, type VimState } from '../core/machine';
 import type { Keymap } from '../core/types';
-import { Bind } from './adapter';
+import { Bind, Swallow } from './adapter';
 
 export interface VimKeysProps<H> {
   keymap: Keymap<H>;
@@ -80,7 +80,12 @@ export function VimKeys<H>({ keymap, host, enabled = true, children }: VimKeysPr
           run={() => machine.digit(Number(d))}
         />
       ))}
-      <Bind keys="Escape" enabled={enabled} inFields run={onEscape} />
+      <Bind keys="Escape" enabled={enabled && !state.pending} inFields run={onEscape} />
+      <Swallow
+        on={enabled && !!state.pending}
+        onEnter={() => machine.accept()}
+        onEscape={() => machine.cancel()}
+      />
       {children}
     </Ctx.Provider>
   );
