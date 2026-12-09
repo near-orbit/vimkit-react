@@ -6,20 +6,23 @@ import { useVim } from './context';
 import { isField } from './typing';
 import { VimKeys } from './VimKeys';
 
-const setup = () => {
-  const next = vi.fn();
-  const save = vi.fn();
-  const km = defineKeymap({
+const keymapOf = (next: () => void, save: () => void) =>
+  defineKeymap({
     modes: { normal: {} },
     bindings: [
       { keys: 'j', modes: ['normal'], help: 'next', run: next },
       { keys: 'Enter', modes: ['normal'], help: 'save', inFields: true, run: save },
     ],
   });
-  const Probe = () => {
-    const v = useVim();
-    return <output aria-label="probe">{`${v.label}|${v.state.typing}`}</output>;
-  };
+const Probe = () => {
+  const v = useVim();
+  return <output aria-label="probe">{`${v.label}|${v.state.typing}`}</output>;
+};
+
+const setup = () => {
+  const next = vi.fn();
+  const save = vi.fn();
+  const km = keymapOf(next, save);
   const ui = (
     <VimKeys keymap={km} host={{}}>
       <Probe />
@@ -69,6 +72,38 @@ describe('typing', () => {
     screen.getByLabelText('f').focus();
     expect(await screen.findByText('INSERT|true')).toBeTruthy();
     await user.keyboard('{Escape}');
+    expect(await screen.findByText('NORMAL|false')).toBeTruthy();
+  });
+  it('stops typing when the focused field is removed from the page without a blur', async () => {
+    const { next, save } = setup();
+    const user = userEvent.setup();
+    const Removable = ({ shown }: { shown: boolean }) => (
+      <VimKeys keymap={km()} host={{}}>
+        <Probe />
+        {shown && <input aria-label="gone" />}
+      </VimKeys>
+    );
+    const km = () => keymapOf(next, save);
+    const { rerender } = render(<Removable shown />);
+    screen.getByLabelText('gone').focus();
+    expect(await screen.findByText('INSERT|true')).toBeTruthy();
+    rerender(<Removable shown={false} />);
+    await user.keyboard('j{Enter}');
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(save).not.toHaveBeenCalled();
+    expect(await screen.findByText('NORMAL|false')).toBeTruthy();
+  });
+  it('decides at key time, not from the last focus event', async () => {
+    const { next, ui } = setup();
+    const user = userEvent.setup();
+    render(ui);
+    const field = document.createElement('input'); // outside React, so its removal cannot be a React unmount
+    document.body.append(field);
+    field.focus();
+    expect(await screen.findByText('INSERT|true')).toBeTruthy();
+    field.remove();
+    await user.keyboard('j');
+    expect(next).toHaveBeenCalledTimes(1);
     expect(await screen.findByText('NORMAL|false')).toBeTruthy();
   });
 });

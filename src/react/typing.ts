@@ -9,16 +9,25 @@ export function isField(el: Element | null): boolean {
   return el.matches('textarea, select') || (el as HTMLElement).isContentEditable;
 }
 
-/** Keeps `setTyping` true while a field has focus. */
+/** Whether a field has focus right now; a key press asks this instead of trusting the last focus event. */
+export const isTyping = (): boolean => isField(document.activeElement);
+
+/**
+ * Keeps `setTyping` true while a field has focus, for the mode badge. Removing a focused field sends no focusout, so a
+ * MutationObserver catches that; key handling never relies on any of this, it calls `isTyping`.
+ */
 export function useTyping(setTyping: (typing: boolean) => void): void {
   useEffect(() => {
-    setTyping(isField(document.activeElement));
+    setTyping(isTyping());
     const onIn = (e: FocusEvent) => setTyping(isField(e.target as Element));
     // Focus has not landed yet when focusout fires, so read the active element a tick later.
-    const onOut = () => queueMicrotask(() => setTyping(isField(document.activeElement)));
+    const onOut = () => queueMicrotask(() => setTyping(isTyping()));
+    const removals = new MutationObserver(() => setTyping(isTyping()));
+    removals.observe(document, { childList: true, subtree: true });
     document.addEventListener('focusin', onIn);
     document.addEventListener('focusout', onOut);
     return () => {
+      removals.disconnect();
       document.removeEventListener('focusin', onIn);
       document.removeEventListener('focusout', onOut);
     };

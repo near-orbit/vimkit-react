@@ -3,13 +3,12 @@ import { extendKeymap } from '../core/extend';
 import { createMachine, type Machine, type VimState } from '../core/machine';
 import { modeLabel, whichKeyRows, type Row } from '../core/rows';
 import type { Binding, Keymap } from '../core/types';
-import { forgetSequence, useKeyBindings, useSwallow, type KeyBinding } from './adapter';
-import { digitBindings } from './digits';
+import { forgetSequence, useKeyBindings, useSwallow } from './adapter';
 import { makeGuard } from './guard';
 import type { Commands } from './handlers';
-import { register } from './registrations';
 import { useInterruptions } from './interrupt';
-import { isField, useTyping } from './typing';
+import { keyList } from './keyList';
+import { useTyping } from './typing';
 
 export interface VimKeysSettings<H> {
   keymap: Keymap<H>;
@@ -76,46 +75,16 @@ export function useVimKeys<H>({
   }, [enabled, machine]);
   useInterruptions(machine, blocked);
 
-  const guard = makeGuard({ blocked, yieldTo });
-  const registry = register(effective, {
-    mode: state.mode,
-    typing: state.typing,
+  const list = keyList({
+    machine,
+    state,
+    keymap: effective,
     view,
     vim,
     commands,
+    guard: makeGuard({ blocked, yieldTo }),
   });
-  const onEscape = (event: KeyboardEvent) => {
-    event.preventDefault();
-    const el = document.activeElement;
-    if (isField(el)) return void (el as HTMLElement).blur();
-    machine.escape();
-  };
-
-  const bindings: KeyBinding[] = [];
-  if (enabled && !state.pending) {
-    for (const { trigger, binding, handler } of registry.regs)
-      bindings.push({
-        keys: trigger,
-        late: binding.late,
-        run: guard((event) => {
-          event.preventDefault();
-          machine.fire({ ...binding, run: handler }, event.key);
-        }),
-      });
-    if (vim && !state.typing && state.mode === keymap.home)
-      for (const [name, def] of Object.entries(keymap.modes))
-        if (def.enter)
-          bindings.push({
-            keys: def.enter,
-            run: guard((event) => {
-              event.preventDefault();
-              machine.enter(name);
-            }),
-          });
-    bindings.push(...digitBindings({ machine, registry, guard, count: state.count }));
-    bindings.push({ keys: 'Escape', run: guard(onEscape) });
-  }
-  useKeyBindings(bindings);
+  useKeyBindings(enabled && !state.pending ? list : []);
   useSwallow({
     on: enabled && !!state.pending,
     blocked,
