@@ -1,5 +1,6 @@
 import { type SVGProps } from 'react'
 import { Root as Radio, Item } from '@radix-ui/react-radio-group'
+import { useVimSetting } from '@/keys/useVimSetting'
 import { CircleCheck, RotateCcw, Settings } from 'lucide-react'
 import { IconDir } from '@/assets/custom/icon-dir'
 import { IconLayoutCompact } from '@/assets/custom/icon-layout-compact'
@@ -26,6 +27,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 import { useSidebar } from './ui/sidebar'
+import { Switch } from './ui/switch'
 
 export function ConfigDrawer() {
   const { setOpen } = useSidebar()
@@ -64,6 +66,7 @@ export function ConfigDrawer() {
           <SidebarConfig />
           <LayoutConfig />
           <DirConfig />
+          <VimConfig />
         </div>
         <SheetFooter className='gap-2'>
           <Button
@@ -357,6 +360,16 @@ function DirConfig() {
       <div id='direction-description' className='sr-only'>
         Choose between left-to-right or right-to-left site direction
       </div>
+    </div>
+  )
+}
+
+function VimConfig() {
+  const [vim, setVim] = useVimSetting()
+  return (
+    <div className='flex items-center justify-between gap-2'>
+      <SectionTitle title='Vim keys' className='mb-0' />
+      <Switch checked={vim} onCheckedChange={setVim} aria-label='Vim keys' />
     </div>
   )
 }
