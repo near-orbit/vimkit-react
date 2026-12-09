@@ -212,7 +212,7 @@ export const keymap = defineKeymap<Host>({
 
 ## Typing
 
-While a text field has focus, only bindings with `inFields: true` run, in any mode, and the label reads `INSERT`. `Esc` blurs the field. A field is a text-like input, a textarea, a select or a contenteditable element.
+While a text field has focus, only bindings with `inFields: true` run, and the label reads `INSERT`. An `inFields` binding belongs to no mode: it needs no `modes` (`modes: []` is fine), it is live in every mode while typing, and `checkKeymap` compares it only with other `inFields` bindings. `Esc` blurs the field. A field is a text-like input, a textarea, a select or a contenteditable element; where `isContentEditable` is missing (jsdom) the `contenteditable` attribute decides.
 
 <!-- snippet: concepts/typing.ts -->
 
@@ -222,8 +222,8 @@ import { defineKeymap } from '@website_psychiatrist/vimkit-react';
 export const keymap = defineKeymap({
   modes: { normal: {} },
   bindings: [
-    // Runs while a text field has focus; every other binding is silent there.
-    { keys: 'ctrl+Enter', modes: ['normal'], inFields: true, help: 'send', command: 'send' },
+    // Live only while a field has focus, in any mode, so it names no mode.
+    { keys: 'ctrl+Enter', modes: [], inFields: true, help: 'send', command: 'send' },
   ],
 });
 ```
@@ -254,6 +254,10 @@ export const App = () => (
 );
 ```
 
+## Escape
+
+`Escape` is always registered, whatever the keymap lists, and it always prevents the default. It blurs a focused field, else cancels a confirm, clears a count or returns to the home mode. Plan on the browser never seeing an `Escape` that vimkit is listening for.
+
 ## Late
 
 `late: true` runs after other handlers have had the key, and not at all when one of them called `preventDefault`. Use it for Enter when a picker may take it first.
@@ -274,7 +278,7 @@ export const keymap = defineKeymap({
 
 ## Notation
 
-`'j'` is the key `j`. `'G'` is the key `G`, with Shift or Caps Lock. `'ctrl+d'` is a chord. `'g g'` is a sequence. A single letter matches by the typed case, so `G` never fires on `g`.
+`'j'` is the key `j`. `'G'` is the key `G`, with Shift or Caps Lock. `'ctrl+d'` is a chord. `'g g'` is a sequence. Named keys may be written in lowercase: `'enter'` and `'arrowdown'` are the keys `Enter` and `ArrowDown`. A single letter matches by the typed case, so `G` never fires on `g`; a `G` typed without the Shift flag (Caps Lock, user-event) still counts as `G`, and `g g` keeps working after it.
 
 <!-- snippet: concepts/notation.ts -->
 
@@ -286,4 +290,10 @@ parseKeys('G'); // Shift+G
 parseKeys('ctrl+d'); // a chord with a modifier
 parseKeys('g g'); // a sequence of two chords
 parseKeys(['g', 'g']); // the same sequence as an array
+parseKeys('enter'); // named keys may be written in lowercase too
+parseKeys('arrowdown'); // the same key as 'ArrowDown'
+```
+
+```
+
 ```

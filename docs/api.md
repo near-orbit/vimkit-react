@@ -103,7 +103,7 @@ parseKeys('g g'); // two chords
 
 `whichKeyRows(keymap, mode, options?): Row[]`
 
-The rows to show for one mode. Options: `view`, `vim` (default true), `typing`, `esc` (default true: a mode other than home ends with an `Esc` row) and `format`. Home mode ends with the enter keys of the other modes.
+The rows to show for one mode. `typing: true` lists the `inFields` bindings of any mode and no others; without it they are left out. Options: `view`, `vim` (default true), `typing`, `esc` (default true: a mode other than home ends with an `Esc` row) and `format`. Home mode ends with the enter keys of the other modes.
 
 <!-- snippet: api/rows/whichKeyRows.ts -->
 
@@ -175,7 +175,7 @@ bindingLabel({ keys: 'j', alt: ['ArrowDown'], modes: ['normal'], help: 'next' })
 
 `checkKeymap(keymap, { commands? }): Conflict[]`
 
-Checks each view, mode and `when` cell for a repeated key (`same`), a sequence that starts another binding (`prefix`) and, when `commands` is given, a command nobody handles (`command`). A binding on a digit is not a conflict with counts. Run it in a test; it must return `[]`.
+Checks each view, mode and `when` cell, plus one typing cell, for a repeated key (`same`), a sequence that starts another binding (`prefix`) and, when `commands` is given, a command nobody handles (`command`). The typing cell holds only the `inFields` bindings and has mode `''`. Every `Conflict` carries `view`, `mode`, `vim` and a required `typing` flag. A binding on a digit is not a conflict with counts. Run it in a test; it must return `[]`.
 
 <!-- snippet: api/check/checkKeymap.ts -->
 
@@ -189,16 +189,32 @@ conflicts.length; // 0
 
 ### cellEntries
 
-`cellEntries(keymap, view, mode, vim): Entry[]` lists every key live in one cell. `checkKeymap` is built on it.
+`cellEntries(keymap, view, mode, vim, typing?): Entry[]` lists every key live in one cell. With `typing` true it lists the `inFields` bindings and ignores the mode; otherwise it leaves them out. `checkKeymap` is built on it.
 
 <!-- snippet: api/check/cellEntries.ts -->
 
 ```ts
 import { cellEntries } from '@website_psychiatrist/vimkit-react';
 import { keymap } from '../../concepts/modes';
+import { keymap as typingKeymap } from '../../concepts/typing';
 
 // Every key live in one view, mode and vim state, alternates and mode enter keys included.
 cellEntries(keymap, null, 'normal', true).map((entry) => entry.steps.join(' ')); // ['d']
+
+// The last argument asks for the typing cell: only the `inFields` bindings, and the mode is ignored.
+cellEntries(typingKeymap, null, '', true, true).map((entry) => entry.steps.join(' ')); // ['ctrl+enter']
+```
+
+A conflict names its cell:
+
+<!-- snippet: api/check/conflicts.ts -->
+
+```ts
+import { checkKeymap } from '@website_psychiatrist/vimkit-react';
+import { keymap } from '../../concepts/typing';
+
+// Each conflict names its cell: view, mode, vim and typing. The typing cell has mode ''.
+checkKeymap(keymap).filter((conflict) => conflict.typing); // []
 ```
 
 ### isLive and liveWhen
