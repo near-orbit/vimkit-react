@@ -1,5 +1,3 @@
-import type { Machine } from '../core/machine';
-
 export interface GuardProps {
   blocked?: () => boolean;
   yieldTo?: string;
@@ -8,12 +6,12 @@ export interface GuardProps {
 const YIELDING_KEYS = ['Enter', ' '];
 
 /**
- * Wraps a key handler: while `blocked` is true nothing runs and a count is dropped (the mode and a pending confirm stay);
+ * Wraps a key handler: while `blocked` is true nothing runs (the mode and a pending confirm stay);
  * Enter and Space inside an element matching `yieldTo` are left to that element.
  */
-export function makeGuard(machine: Machine, { blocked, yieldTo }: GuardProps) {
+export function makeGuard({ blocked, yieldTo }: GuardProps) {
   return (run: (event: KeyboardEvent) => void) => (event: KeyboardEvent) => {
-    if (blocked?.()) return machine.clearCount();
+    if (blocked?.()) return;
     const target = event.target;
     if (
       yieldTo &&

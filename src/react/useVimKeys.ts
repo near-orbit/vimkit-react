@@ -3,11 +3,12 @@ import { extendKeymap } from '../core/extend';
 import { createMachine, type Machine, type VimState } from '../core/machine';
 import { modeLabel, whichKeyRows, type Row } from '../core/rows';
 import type { Binding, Keymap } from '../core/types';
-import { useKeyBindings, useSwallow, type KeyBinding } from './adapter';
+import { forgetSequence, useKeyBindings, useSwallow, type KeyBinding } from './adapter';
 import { digitBindings } from './digits';
 import { makeGuard } from './guard';
 import type { Commands } from './handlers';
 import { register } from './registrations';
+import { useInterruptions } from './interrupt';
 import { isField, useTyping } from './typing';
 
 export interface VimKeysSettings<H> {
@@ -69,10 +70,13 @@ export function useVimKeys<H>({
 
   useTyping(machine.setTyping);
   useEffect(() => {
-    if (!enabled) machine.reset();
+    if (enabled) return;
+    machine.reset();
+    forgetSequence();
   }, [enabled, machine]);
+  useInterruptions(machine, blocked);
 
-  const guard = makeGuard(machine, { blocked, yieldTo });
+  const guard = makeGuard({ blocked, yieldTo });
   const registry = register(effective, {
     mode: state.mode,
     typing: state.typing,

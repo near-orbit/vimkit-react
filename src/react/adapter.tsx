@@ -1,4 +1,4 @@
-import { useHotkeys } from '@tanstack/react-hotkeys';
+import { getHotkeyManager, useHotkeys } from '@tanstack/react-hotkeys';
 import { useEffect, useRef } from 'react';
 import { parseKeys } from '../core/parse';
 import type { Keys } from '../core/types';
@@ -56,6 +56,9 @@ function useTypedKeys(on: boolean) {
   }, [on]);
   return typed;
 }
+
+/** Drops the progress of every half-typed sequence. */
+export const forgetSequence = (): void => getHotkeyManager().resetSequenceProgress();
 
 /** While `on`, consume every key except Ctrl, Meta and Alt chords; Enter and Escape answer the prompt. */
 export function useSwallow(props: {
