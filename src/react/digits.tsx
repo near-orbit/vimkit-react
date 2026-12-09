@@ -31,7 +31,6 @@ export function DigitBinds<H>(props: {
       <Bind
         key={d}
         keys={d}
-        inFields={owner?.binding.inFields}
         enabled={active && (count > 0 || registry.countedLive || !!owner)}
         run={guard(run)}
       />

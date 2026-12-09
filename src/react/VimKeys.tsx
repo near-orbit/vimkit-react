@@ -79,7 +79,6 @@ export function VimKeys<H>({
         <Bind
           key={id}
           keys={trigger}
-          inFields={binding.inFields}
           enabled={active}
           run={guard((event) => {
             event.preventDefault();
@@ -108,7 +107,7 @@ export function VimKeys<H>({
         guard={guard}
         count={state.count}
       />
-      <Bind keys="Escape" enabled={enabled && !state.pending} inFields run={guard(onEscape)} />
+      <Bind keys="Escape" enabled={enabled && !state.pending} run={guard(onEscape)} />
       <Swallow
         on={enabled && !!state.pending}
         blocked={blocked}
