@@ -8,12 +8,11 @@ export interface Conflict {
   vim: boolean;
   keys: string;
   other: string;
-  kind: 'same' | 'prefix' | 'digit' | 'command';
+  kind: 'same' | 'prefix' | 'command';
 }
 
 export interface Entry {
   steps: string[];
-  counted: boolean;
   after: boolean;
 }
 
@@ -27,11 +26,11 @@ export function cellEntries(
   const out: Entry[] = [];
   for (const b of km.bindings) {
     if (!b.modes.includes(mode) || !isLive(b, { view, vim })) continue;
-    for (const t of triggers(b)) out.push({ steps: t, counted: !!b.count, after: !!b.after });
+    for (const t of triggers(b)) out.push({ steps: t, after: !!b.after });
   }
   if (mode === km.home && vim)
     for (const d of Object.values(km.modes))
-      if (d.enter) out.push({ steps: steps(d.enter), counted: false, after: false });
+      if (d.enter) out.push({ steps: steps(d.enter), after: false });
   return out;
 }
 
@@ -66,10 +65,6 @@ export function checkKeymap(
             other: long.join(' '),
             kind: short.length === long.length ? 'same' : 'prefix',
           });
-        if (list.some((e) => e.counted))
-          for (const e of list)
-            if (e.steps.length === 1 && /^[0-9]$/.test(e.steps[0]!))
-              found.push({ ...at, keys: e.steps[0]!, other: 'count', kind: 'digit' });
       }
   if (opts.commands)
     for (const b of km.bindings)
