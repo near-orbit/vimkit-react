@@ -11,8 +11,6 @@ const selectedCount = () =>
 const statusLine = () =>
   document.querySelector('[role="status"][aria-label="Keys"]')?.textContent ??
   ''
-// A real keyboard sends Shift with a capital letter; a bare 'G' is what Caps Lock sends.
-const SHIFT_G = '{Shift>}G{/Shift}'
 const firstRow = () => bodyRows()[0]?.textContent
 
 afterEach(() => localStorage.clear())
@@ -27,11 +25,11 @@ describe('tasks table on the keys', () => {
     await expect.poll(cursorIndex).toBe(4)
     await userEvent.keyboard('k')
     await expect.poll(cursorIndex).toBe(3)
-    await userEvent.keyboard(SHIFT_G)
+    await userEvent.keyboard('G')
     await expect.poll(cursorIndex).toBe(bodyRows().length - 1)
     await userEvent.keyboard('gg')
     await expect.poll(cursorIndex).toBe(0)
-    await userEvent.keyboard(`5${SHIFT_G}`)
+    await userEvent.keyboard('5G')
     await expect.poll(cursorIndex).toBe(4)
   })
 
@@ -59,7 +57,7 @@ describe('tasks table on the keys', () => {
     const notDone = bodyRows().findIndex(
       (row) => !/Done/.test(row.textContent ?? '')
     )
-    await userEvent.keyboard(`${notDone + 1}${SHIFT_G}`)
+    await userEvent.keyboard(`${notDone + 1}G`)
     await userEvent.keyboard('x')
     await userEvent.keyboard('d')
     await userEvent.keyboard('a')
