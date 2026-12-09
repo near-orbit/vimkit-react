@@ -1,4 +1,4 @@
-# vimkit
+# vimkit-react
 
 Modal, vim-style keys for React apps, built on [TanStack Hotkeys](https://tanstack.com/hotkeys).
 You describe modes and bindings once in a keymap; that one table feeds the key handling, the
@@ -9,19 +9,15 @@ vimkit never matches keys itself. TanStack does, through one adapter file (`src/
 ## Install
 
 ```sh
-pnpm add @website_psychiatrist/vimkit
+pnpm add @website_psychiatrist/vimkit-react
 ```
 
-The package is published to the Website_Psychiatrist Forgejo npm registry. Point the scope at it first:
-
-```sh
-echo '@website_psychiatrist:registry=https://git.paranoidhosting.com/api/packages/Website_Psychiatrist/npm/' >> .npmrc
-```
+Not published yet.
 
 ## Example
 
 ```tsx
-import { checkKeymap, defineKeymap, VimKeys, useVimState, whichKeyRows } from '@website_psychiatrist/vimkit';
+import { checkKeymap, defineKeymap, VimKeys, useVimState, whichKeyRows } from '@website_psychiatrist/vimkit-react';
 
 const keymap = defineKeymap<Host>({
   modes: { normal: {}, edit: { enter: 'e' }, decide: { enter: 'd' } },

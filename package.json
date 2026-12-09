@@ -1,5 +1,5 @@
 {
-  "name": "@website_psychiatrist/vimkit",
+  "name": "@website_psychiatrist/vimkit-react",
   "version": "0.1.0",
   "description": "Modal, vim-style keys for React apps, built on TanStack Hotkeys",
   "license": "MIT",
@@ -37,7 +37,7 @@
     "@tanstack/react-hotkeys": "0.35.0"
   },
   "publishConfig": {
-    "registry": "https://git.paranoidhosting.com/api/packages/Website_Psychiatrist/npm/"
+    "access": "public"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",
@@ -51,5 +51,9 @@
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Website-Psychiatrist/vimkit-react.git"
   }
 }

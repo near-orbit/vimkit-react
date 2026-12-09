@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: "22"
           cache: pnpm
-          registry-url: https://git.paranoidhosting.com/api/packages/Website_Psychiatrist/npm/
+          registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
