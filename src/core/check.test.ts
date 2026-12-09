@@ -75,3 +75,20 @@ describe('checkKeymap by cell', () => {
     expect(checkKeymap(km).every((x) => x.view === null)).toBe(true);
   });
 });
+
+describe('checkKeymap after', () => {
+  const m = (bindings: any[]) => defineKeymap({ modes: { normal: {} }, bindings });
+  const bind = (over: object) => ({ keys: 'g', modes: ['normal'], help: 'x', run, ...over });
+  it('does not report a prefix when the longer binding is after', () => {
+    const km = m([bind({ keys: 'g' }), bind({ keys: 'g g', after: true })]);
+    expect(checkKeymap(km).filter((x) => x.kind === 'prefix')).toEqual([]);
+  });
+  it('still reports a prefix without after', () => {
+    const km = m([bind({ keys: 'g' }), bind({ keys: 'g g' })]);
+    expect(checkKeymap(km).some((x) => x.kind === 'prefix')).toBe(true);
+  });
+  it('still reports the same key twice with after', () => {
+    const km = m([bind({ keys: 'g g' }), bind({ keys: 'g g', after: true })]);
+    expect(checkKeymap(km).some((x) => x.kind === 'same')).toBe(true);
+  });
+});

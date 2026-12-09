@@ -11,21 +11,22 @@ export interface Conflict {
   kind: 'same' | 'prefix' | 'digit' | 'command';
 }
 
-interface Entry {
+export interface Entry {
   steps: string[];
   counted: boolean;
+  after: boolean;
 }
 
 /** Every key live in one cell (view, mode, vim state), alternates included. */
-function entries(km: Keymap<any>, view: string | null, mode: string, vim: boolean): Entry[] {
+export function cellEntries(km: Keymap<any>, view: string | null, mode: string, vim: boolean): Entry[] {
   const out: Entry[] = [];
   for (const b of km.bindings) {
     if (!b.modes.includes(mode) || !isLive(b, { view, vim })) continue;
-    for (const t of triggers(b)) out.push({ steps: t, counted: !!b.count });
+    for (const t of triggers(b)) out.push({ steps: t, counted: !!b.count, after: !!b.after });
   }
   if (mode === km.home && vim)
     for (const d of Object.values(km.modes))
-      if (d.enter) out.push({ steps: steps(d.enter), counted: false });
+      if (d.enter) out.push({ steps: steps(d.enter), counted: false, after: false });
   return out;
 }
 
@@ -34,7 +35,8 @@ function clashes(list: Entry[]): { short: string[]; long: string[] }[] {
   list.forEach((a, i) =>
     list.slice(i + 1).forEach((b) => {
       const [short, long] = a.steps.length <= b.steps.length ? [a, b] : [b, a];
-      if (short.steps.every((s, n) => s === long.steps[n]))
+      const exempt = long.after && short.steps.length < long.steps.length;
+      if (!exempt && short.steps.every((s, n) => s === long.steps[n]))
         found.push({ short: short.steps, long: long.steps });
     }),
   );
@@ -50,7 +52,7 @@ export function checkKeymap(
   for (const view of views)
     for (const mode of Object.keys(km.modes))
       for (const vim of [true, false]) {
-        const list = entries(km, view, mode, vim);
+        const list = cellEntries(km, view, mode, vim);
         const at = { view, mode, vim };
         for (const { short, long } of clashes(list))
           found.push({

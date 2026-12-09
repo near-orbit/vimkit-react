@@ -66,3 +66,17 @@ describe('defineKeymap views and fields', () => {
     expect(() => defineKeymap({ ...base, bindings: [b({ alt: [''] })] })).toThrow(KeymapError);
   });
 });
+
+describe('defineKeymap after', () => {
+  const withKeys = (keys: string) =>
+    defineKeymap({
+      modes: { normal: {} },
+      bindings: [{ keys, modes: ['normal'], help: 'x', run, after: true }],
+    });
+  it('refuses after on a single chord', () => {
+    expect(() => withKeys('g')).toThrow(KeymapError);
+  });
+  it('accepts after on a sequence', () => {
+    expect(() => withKeys('g g')).not.toThrow();
+  });
+});

@@ -21,6 +21,7 @@ export interface Binding<H = unknown> {
   count?: boolean; // default false
   confirm?: { prompt: string };
   inFields?: boolean;
+  after?: boolean; // a sequence whose first key already acted through a shorter binding
   command?: string;
   run?: (ctx: Ctx<H>) => void; // neither run nor command: a help-only row
 }
