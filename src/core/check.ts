@@ -4,7 +4,8 @@ import type { Keymap } from './types';
 
 export interface Conflict {
   view: string | null;
-  mode: string;
+  mode: string; // '' while typing: an `inFields` binding belongs to no mode
+  typing: boolean; // the clash is among `inFields` bindings, which are live only while a field has focus
   vim: boolean;
   keys: string;
   other: string;
@@ -16,19 +17,24 @@ export interface Entry {
   after: boolean;
 }
 
-/** Every key live in one cell (view, mode, vim state), alternates included. */
+/**
+ * Every key live in one cell (view, mode, vim state), alternates included. While typing only the `inFields` bindings
+ * are live, in any mode; otherwise they are not.
+ */
 export function cellEntries(
   km: Keymap<any>,
   view: string | null,
   mode: string,
   vim: boolean,
+  typing = false,
 ): Entry[] {
   const out: Entry[] = [];
   for (const b of km.bindings) {
-    if (!b.modes.includes(mode) || !isLive(b, { view, vim })) continue;
+    if (!!b.inFields !== typing || !isLive(b, { view, vim })) continue;
+    if (!typing && !b.modes.includes(mode)) continue;
     for (const t of triggers(b)) out.push({ steps: t, after: !!b.after });
   }
-  if (mode === km.home && vim)
+  if (!typing && mode === km.home && vim)
     for (const d of Object.values(km.modes))
       if (d.enter) out.push({ steps: steps(d.enter), after: false });
   return out;
@@ -53,11 +59,15 @@ export function checkKeymap(
 ): Conflict[] {
   const found: Conflict[] = [];
   const views: (string | null)[] = km.views.length ? [...km.views] : [null];
+  const cells = [
+    ...Object.keys(km.modes).map((mode) => ({ mode, typing: false })),
+    { mode: '', typing: true },
+  ];
   for (const view of views)
-    for (const mode of Object.keys(km.modes))
+    for (const { mode, typing } of cells)
       for (const vim of [true, false]) {
-        const list = cellEntries(km, view, mode, vim);
-        const at = { view, mode, vim };
+        const list = cellEntries(km, view, mode, vim, typing);
+        const at = { view, mode, typing, vim };
         for (const { short, long } of clashes(list))
           found.push({
             ...at,
@@ -72,6 +82,7 @@ export function checkKeymap(
         found.push({
           view: null,
           mode: '',
+          typing: false,
           vim: true,
           keys: b.command,
           other: '',

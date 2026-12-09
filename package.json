@@ -1,6 +1,6 @@
 {
   "name": "@website_psychiatrist/vimkit-react",
-  "version": "0.1.0",
+  "version": "0.3.1",
   "description": "Modal, vim-style keys for React apps, built on TanStack Hotkeys",
   "license": "MIT",
   "type": "module",
@@ -26,6 +26,7 @@
   },
   "scripts": {
     "build": "tsup",
+    "sync:vectors": "node conformance/sync.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "typecheck:docs": "tsc -p tsconfig.docs.json",

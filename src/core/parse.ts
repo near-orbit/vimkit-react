@@ -19,6 +19,16 @@ const NAMED: Record<string, string> = {
   return: 'Enter',
   space: 'Space',
   tab: 'Tab',
+  arrowleft: 'ArrowLeft',
+  arrowright: 'ArrowRight',
+  arrowup: 'ArrowUp',
+  arrowdown: 'ArrowDown',
+  home: 'Home',
+  end: 'End',
+  pageup: 'PageUp',
+  pagedown: 'PageDown',
+  backspace: 'Backspace',
+  delete: 'Delete',
 };
 
 function parseKey(key: string): { shift: boolean; name: string } {

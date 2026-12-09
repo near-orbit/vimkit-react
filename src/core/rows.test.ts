@@ -138,6 +138,19 @@ describe('rows for a help screen', () => {
       'normal',
     ]);
   });
+  it('list an inFields binding while typing whatever its modes say', () => {
+    const km = defineKeymap({
+      modes: { normal: {}, edit: { enter: 'e' } },
+      bindings: [
+        { keys: 'Escape', modes: [], inFields: true, help: 'blur', run },
+        { keys: 'Enter', modes: ['normal'], inFields: true, help: 'save', run },
+        { keys: 'j', modes: ['normal'], help: 'next', run },
+      ],
+    });
+    for (const mode of ['normal', 'edit'])
+      expect(whichKeyRows(km, mode, { typing: true }).map((r) => r.help)).toEqual(['blur', 'save']);
+    expect(whichKeyRows(km, 'normal').map((r) => r.help)).toEqual(['next', 'edit']);
+  });
   it('pass the options through helpSections and carry when on each row', () => {
     const upper = (w: string) => w.toUpperCase();
     const rows = helpSections(asWritten, { format: upper }).flatMap((s) => s.rows);

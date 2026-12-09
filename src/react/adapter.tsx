@@ -2,7 +2,7 @@ import { getHotkeyManager, useHotkeys } from '@tanstack/react-hotkeys';
 import { useEffect, useRef } from 'react';
 import { parseKeys } from '../core/parse';
 import type { Keys } from '../core/types';
-import { isTypedKey, letterVariants, TYPED_KEYS_MAX } from './letters';
+import { isTypedKey, letterVariants, TYPED_KEYS_MAX, type Variants } from './letters';
 
 /** Long enough to type two keys of a sequence, short enough to feel prompt. */
 export const SEQUENCE_MS = 1000;
@@ -21,7 +21,10 @@ export interface KeyBinding {
  * (the same digit, or Escape), hence `conflictBehavior: 'allow'`.
  */
 export function useKeyBindings(list: readonly KeyBinding[]): void {
-  const typed = useTypedKeys(list.length > 0);
+  const typed = useTypedKeys(
+    list.length > 0,
+    list.map(({ keys }) => letterVariants(parseKeys(keys))),
+  );
   useHotkeys(
     list.flatMap(({ keys, run, late }) => {
       const chords = parseKeys(keys);
@@ -42,13 +45,25 @@ export function useKeyBindings(list: readonly KeyBinding[]): void {
   );
 }
 
-/** The last keys pressed, oldest first. Captured before TanStack sees each event, so the current key is included. */
-function useTypedKeys(on: boolean) {
+/**
+ * The last keys pressed, oldest first. Captured before TanStack sees each event, so the current key is included.
+ *
+ * TanStack counts a capital `G` as the first step of `g g`, but the typed-case check refuses that sequence, so the
+ * progress would swallow the user's real first `g` (`Ggg` fired `g g` never). TanStack stops propagation once a key
+ * matched, so nothing can run after it; instead the stale progress is dropped when the next key arrives, before
+ * TanStack sees that key. Only a key that advanced one of our sequences ignoring case, and none by exact case.
+ */
+function useTypedKeys(on: boolean, variants: readonly Variants[]) {
   const typed = useRef<string[]>([]);
+  const latest = useRef(variants);
+  latest.current = variants;
   useEffect(() => {
     if (!on) return;
     const record = (e: KeyboardEvent) => {
       if (e.repeat || !isTypedKey(e.key)) return;
+      const advancedByCase = latest.current.some((v) => v.inProgress(typed.current, true));
+      const advancedIgnoringCase = latest.current.some((v) => v.inProgress(typed.current, false));
+      if (advancedIgnoringCase && !advancedByCase) forgetSequence();
       typed.current = [...typed.current, e.key].slice(-TYPED_KEYS_MAX);
     };
     document.addEventListener('keydown', record, true);

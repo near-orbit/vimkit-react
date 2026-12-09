@@ -24,7 +24,7 @@ export const keyLabel = (keys: Keys): string =>
 export interface RowOptions {
   view?: string; // undefined lists every view
   vim?: boolean; // default true
-  typing?: boolean; // true lists the `inFields` bindings and no others; default false lists all the others
+  typing?: boolean; // true lists the `inFields` bindings of any mode and no others; default false lists all the others
   esc?: boolean; // default true: a mode other than home ends with an Esc row
   format?: (written: string) => string; // labels each trigger, e.g. 'ctrl+d' as 'Ctrl-d'
 }
@@ -47,12 +47,16 @@ function rowOf(b: Binding<any>, format?: (written: string) => string): Row {
 
 const inTypingState = (b: Binding<any>, typing = false): boolean => !!b.inFields === typing;
 
+/** An `inFields` binding is live while typing in any mode, so its `modes` do not matter. */
+const inMode = (b: Binding<any>, mode: string, typing = false): boolean =>
+  typing || b.modes.includes(mode);
+
 export const modeLabel = (km: Keymap<any>, mode: string, typing = false): string =>
   typing ? 'INSERT' : (km.modes[mode]?.label ?? mode).toUpperCase();
 
 export function whichKeyRows(km: Keymap<any>, mode: string, opts: RowOptions = {}): Row[] {
   const rows = km.bindings
-    .filter((b) => b.modes.includes(mode) && isLive(b, opts) && inTypingState(b, opts.typing))
+    .filter((b) => inTypingState(b, opts.typing) && isLive(b, opts) && inMode(b, mode, opts.typing))
     .map((b) => rowOf(b, opts.format));
   if (opts.typing) return rows;
   if (mode !== km.home) {
