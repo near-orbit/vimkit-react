@@ -65,7 +65,8 @@ const keymap = defineKeymap<Host>({
 // anywhere inside: const { label, rows, state } = useVim();  // 'NORMAL' or 'INSERT', which-key rows
 ```
 
-The same keymap is exercised in `src/example.test.tsx`. Run
+The same keymap is exercised in `src/example.test.tsx`; `conformance/` holds the table of cases every
+vimkit implementation shares, run by `src/conformance.test.tsx`. Run
 `checkKeymap(keymap, { commands: ['open', 'rate'] })` in your own tests (`commands` is the list of
 names the host handles); it must return `[]`.
 
@@ -75,12 +76,12 @@ that hook plus a provider for `useVim()`. While `enabled` is false nothing is re
 
 ## Key notation
 
-| Write      | Means                                                          |
-| ---------- | -------------------------------------------------------------- |
-| `'j'`      | the key `j`; `'G'` is the key `G`, with Shift or Caps Lock     |
-| `'ctrl+d'` | a chord with a modifier (`ctrl`, `cmd`, `alt`, `shift`, `mod`) |
-| `'g g'`    | a sequence of two chords; an array `['g','g']` also works      |
-| `'Enter'`  | a named key (`Escape`, `Tab`, `Space`, `ArrowDown`)            |
+| Write      | Means                                                                                                                                                |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `'j'`      | the key `j`; `'G'` is the key `G`, with Shift or Caps Lock                                                                                           |
+| `'ctrl+d'` | a chord with a modifier (`ctrl`, `cmd`, `alt`, `shift`, `mod`)                                                                                       |
+| `'g g'`    | a sequence of two chords; an array `['g','g']` also works                                                                                            |
+| `'Enter'`  | a named key, as written or lowercase: `Escape`, `Tab`, `Space`, `ArrowDown`, `arrowleft`, `home`, `end`, `pageup`, `pagedown`, `backspace`, `delete` |
 
 `parseKeys` turns this notation into TanStack's strings.
 
@@ -125,7 +126,7 @@ that hook plus a provider for `useVim()`. While `enabled` is false nothing is re
 | `mode`         | Set it and the host owns the mode (see below).                     |
 | `onModeChange` | `(mode) => void`, asked when a mode key or `Esc` changes the mode. |
 
-## Notes from the first real adoption
+## Notes from adopters
 
 - Row labels are lowercased by default (`'ctrl+d'` reads `ctrl+d`). Pass `format` in the row options to
   label each trigger yourself; `Row.triggers` keeps them exactly as written. `esc: false` drops the
@@ -134,6 +135,17 @@ that hook plus a provider for `useVim()`. While `enabled` is false nothing is re
   (`modes: []` is fine) and `checkKeymap` compares it only with other `inFields` bindings. It appears
   only in rows made with `typing: true` (`useVim().rows` does this while a field has focus). Other rows
   leave it out.
+- `Escape` is always registered, whatever the keymap lists, and it always prevents the default: it
+  blurs a focused field, else cancels a confirm, clears a count or returns to the home mode. Plan on
+  the browser never seeing an `Escape` that vimkit is listening for.
+- Rows come from the one keymap: `useVim().rows` follows the mode and the typing state, and
+  `whichKeyRows(keymap, mode, { typing: true })` lists the `inFields` bindings of any mode. Each
+  `Row` keeps the triggers as written.
+- The `format` row option takes `(written) => string` and labels each trigger, for example
+  `'ctrl+d'` as `'Ctrl-d'`; without it labels are the lowercased keys, and `escape` reads `Esc`.
+- Test environments: plain jsdom works. jsdom has no `isContentEditable`, so vimkit reads the
+  `contenteditable` attribute (anything but `"false"`) instead; no shim is needed. Letters typed with
+  user-event (`keyboard('G')`) arrive without the Shift flag, and vimkit accepts that.
 - Several mounted `<VimKeys>` or `useVimKeys` calls in different views are fine: each registers only
   the keys live in its own view.
 - A linked checkout (`pnpm link`, a workspace path) needs `resolve.dedupe: ['react', 'react-dom']`
