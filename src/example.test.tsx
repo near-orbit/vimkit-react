@@ -1,18 +1,41 @@
-import { describe, expect, it } from 'vitest';
-import { checkKeymap, defineKeymap, whichKeyRows } from './index';
+import { render } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { checkKeymap, defineKeymap, VimKeys, whichKeyRows } from './index';
+
+interface Host {
+  move(n: number): void;
+  merge(): void;
+}
 
 // The README quotes this keymap.
-const keymap = defineKeymap<{ move(n: number): void; top(): void; merge(): void }>({
-  modes: { normal: {}, edit: { enter: 'e' }, decide: { enter: 'd' } },
+const keymap = defineKeymap<Host>({
+  views: ['list', 'detail'],
+  modes: { normal: {}, decide: { enter: 'd' } },
   bindings: [
-    { keys: 'j', modes: ['normal'], help: 'next', run: (c) => c.host.move(c.count) },
-    { keys: 'k', modes: ['normal'], help: 'previous', run: (c) => c.host.move(-c.count) },
-    { keys: ['g', 'g'], modes: ['normal'], help: 'first', run: (c) => c.host.top() },
+    {
+      keys: 'j',
+      alt: ['ArrowDown'],
+      modes: ['normal'],
+      help: 'next',
+      count: true,
+      run: (c) => c.host.move(c.count),
+    },
+    { keys: 'g g', modes: ['normal'], views: ['list'], help: 'first', run: (c) => c.host.move(-1) },
+    {
+      keys: 'Enter',
+      modes: ['normal'],
+      when: 'always',
+      views: ['list'],
+      help: 'open',
+      command: 'open',
+    },
+    { keys: '1', modes: ['normal'], when: 'plain', help: 'rate 1', command: 'rate' },
     {
       keys: 'm',
       modes: ['decide'],
       help: 'merge',
-      confirm: { prompt: 'Merge and publish?' },
+      confirm: { prompt: 'Merge?' },
       run: (c) => c.host.merge(),
     },
   ],
@@ -20,9 +43,18 @@ const keymap = defineKeymap<{ move(n: number): void; top(): void; merge(): void 
 
 describe('README example keymap', () => {
   it('has no conflicts', () => {
-    expect(checkKeymap(keymap)).toEqual([]);
+    expect(checkKeymap(keymap, { commands: ['open', 'rate'] })).toEqual([]);
   });
   it('lists the merge row in decide mode', () => {
     expect(whichKeyRows(keymap, 'decide')).toContainEqual({ keys: 'm', help: 'merge' });
+  });
+  it('runs from the keyboard', async () => {
+    const host = { move: vi.fn(), merge: vi.fn() };
+    const open = vi.fn();
+    const user = userEvent.setup();
+    render(<VimKeys keymap={keymap} host={host} view="list" commands={{ open }} />);
+    await user.keyboard('3j{Enter}');
+    expect(host.move).toHaveBeenCalledWith(3);
+    expect(open).toHaveBeenCalledTimes(1);
   });
 });

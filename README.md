@@ -17,59 +17,107 @@ Not published yet.
 ## Example
 
 ```tsx
-import {
-  checkKeymap,
-  defineKeymap,
-  VimKeys,
-  useVimState,
-  whichKeyRows,
-} from '@website_psychiatrist/vimkit-react';
+import { defineKeymap, VimKeys, useVim } from '@website_psychiatrist/vimkit-react';
 
 const keymap = defineKeymap<Host>({
-  modes: { normal: {}, edit: { enter: 'e' }, decide: { enter: 'd' } },
+  views: ['list', 'detail'],
+  modes: { normal: {}, decide: { enter: 'd' } },
   bindings: [
-    { keys: 'j', modes: ['normal'], help: 'next', run: (c) => c.host.move(c.count) },
-    { keys: 'k', modes: ['normal'], help: 'previous', run: (c) => c.host.move(-c.count) },
-    { keys: ['g', 'g'], modes: ['normal'], help: 'first', run: (c) => c.host.top() },
+    {
+      keys: 'j',
+      alt: ['ArrowDown'],
+      modes: ['normal'],
+      help: 'next',
+      count: true,
+      run: (c) => c.host.move(c.count),
+    },
+    { keys: 'g g', modes: ['normal'], views: ['list'], help: 'first', run: (c) => c.host.move(-1) },
+    {
+      keys: 'Enter',
+      modes: ['normal'],
+      when: 'always',
+      views: ['list'],
+      help: 'open',
+      command: 'open',
+    },
+    { keys: '1', modes: ['normal'], when: 'plain', help: 'rate 1', command: 'rate' },
     {
       keys: 'm',
       modes: ['decide'],
       help: 'merge',
-      confirm: { prompt: 'Merge and publish?' },
+      confirm: { prompt: 'Merge?' },
       run: (c) => c.host.merge(),
     },
   ],
 });
 
-<VimKeys keymap={keymap} host={host} enabled={settings.vim}>
+<VimKeys
+  keymap={keymap}
+  host={host}
+  view="list"
+  vim={settings.vim}
+  commands={{ open }}
+  blocked={() => dialogOpen}
+>
   <App />
 </VimKeys>;
 
-// anywhere inside: const { mode, count, pending } = useVimState();
-// rows for a hint or overlay: whichKeyRows(keymap, mode), helpRows(keymap)
+// anywhere inside: const { label, rows, state } = useVim();  // 'NORMAL' or 'INSERT', which-key rows
 ```
 
-The same keymap is exercised in `src/example.test.tsx`. Run `checkKeymap(keymap)` in your own
-tests; it must return `[]`.
-
-## Rules
-
-| Concept      | Rule                                                                                                                                                                                                                                                                                                                         |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Mode         | A named scope. `normal` is the home mode. With no field focused, `Esc` returns to normal from any mode and clears a count, a partial sequence and a confirm. With a field focused, `Esc` only blurs it and returns to the mode it came from; a second `Esc` goes to normal. A mode stays active after an action until `Esc`. |
-| Binding      | `{ keys, modes, help, section?, run, confirm? }`. `keys` is one chord or a sequence such as `['g','g']`.                                                                                                                                                                                                                     |
-| Count        | In normal mode, digits `1` to `9` start a count and `0` continues one (`10j`); a lone `0` is not a count. The count is passed as `ctx.count` (default 1) and is capped at 999 (`COUNT_MAX`). A binding with `count: false` ignores and clears it. Digits mean nothing in other modes.                                        |
-| Confirm      | A binding with `confirm: { prompt }` asks first. `Enter` runs it, `Esc` cancels. While it waits every other key is consumed, except Ctrl, Meta and Alt chords, which pass through.                                                                                                                                           |
-| Typing guard | Typing in an input, textarea or contenteditable is insert. Only `Esc` leaves it.                                                                                                                                                                                                                                             |
-| Off switch   | `enabled={false}` registers nothing and clears any pending confirm.                                                                                                                                                                                                                                                          |
-| Single table | One keymap feeds the bindings, `whichKeyRows(keymap, mode)`, `helpRows(keymap)` and the mode chip.                                                                                                                                                                                                                           |
-| Sequences    | A sequence is only valid if no binding in the same mode uses a prefix of it; `checkKeymap` reports it. A partial sequence is dropped after `SEQUENCE_MS` (1000 ms) or when the next key does not continue it.                                                                                                                |
-| Conflicts    | `checkKeymap(keymap)` returns a key that means two things in one mode.                                                                                                                                                                                                                                                       |
+The same keymap is exercised in `src/example.test.tsx`. Run `checkKeymap(keymap, { commands })` in
+your own tests; it must return `[]`.
 
 ## Key notation
 
-Keys are TanStack hotkey strings: `'J'` fires when `j` is typed, `'Shift+G'` on shift-g, `'Escape'`,
-`'?'`. A sequence is an array of them. Case of a single letter is not significant.
+| Write      | Means                                                          |
+| ---------- | -------------------------------------------------------------- |
+| `'j'`      | the key `j`; `'G'` is Shift+G                                  |
+| `'ctrl+d'` | a chord with a modifier (`ctrl`, `cmd`, `alt`, `shift`, `mod`) |
+| `'g g'`    | a sequence of two chords; an array `['g','g']` also works      |
+| `'Enter'`  | a named key (`Escape`, `Tab`, `Space`, `ArrowDown`)            |
+
+`parseKeys` turns this notation into TanStack's strings.
+
+## Rules
+
+| Concept      | Rule                                                                                                                                                                                                                                                  |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mode         | A named scope. `normal` is the home mode. `Esc` returns to it and clears a count, a partial sequence and a confirm. A mode stays active after an action until `Esc`.                                                                                  |
+| Binding      | `{ keys, modes, help, alt?, views?, when?, section?, count?, confirm?, inFields?, after?, command? \| run? }`. A binding with neither `run` nor `command` is a help-only row: listed, never registered.                                               |
+| View         | `defineKeymap({ views })` lists the valid views; a binding with `views` is live only when `<VimKeys view>` is one of them.                                                                                                                            |
+| Vim setting  | `when: 'vim'` (default) is live with `vim` on, `'plain'` only with it off, `'always'` in both. `vim={false}` also drops mode enter keys.                                                                                                              |
+| Alternatives | `alt` adds triggers for the same binding; `ctx.key` is the key that was pressed.                                                                                                                                                                      |
+| Commands     | A binding with `command` runs `commands[command]`. With no handler it registers nothing: the key stays the browser's and a sequence starting with it does not swallow its first key.                                                                  |
+| `after`      | A sequence such as `'g g'` marked `after: true` may share its first key with a shorter binding (`'g'`): the first press runs the short one, the second completes the sequence.                                                                        |
+| Count        | Opt in with `count: true`. A digit starts a count only when the mode has a counted binding live; `0` only continues one. A binding on a digit wins when no count has begun; a digit nobody takes is left to the browser. Capped at 999 (`COUNT_MAX`). |
+| Confirm      | `confirm: { prompt }` asks first. `Enter` runs it, `Esc` cancels. While it waits every other key is consumed, except Ctrl, Meta and Alt chords.                                                                                                       |
+| Typing       | A field is a text-like input, a textarea, a select or a contenteditable element. While one has focus only `inFields: true` bindings run, in any mode, the mode does not change and the label is `INSERT`. `Esc` blurs the field.                      |
+| `blocked`    | While `blocked()` is true no binding runs and a count is cleared; the mode and a pending confirm stay.                                                                                                                                                |
+| `yieldTo`    | Enter and Space inside an element matching the selector (`'button, a'`) are left to it.                                                                                                                                                               |
+| `extra`      | Bindings the host builds each render. If one repeats a keymap key in the same view, mode and `when` state, the keymap wins and the extra one is dropped, with a development console warning.                                                          |
+| Off switch   | `enabled={false}` registers nothing and clears any pending confirm.                                                                                                                                                                                   |
+| Single table | One keymap feeds the bindings, `whichKeyRows`, `helpRows`, `helpSections` and the mode label.                                                                                                                                                         |
+| Conflicts    | `checkKeymap(keymap, { commands? })` checks each view, mode and `when` cell for a repeated key, a sequence that starts another binding, a count that overlaps a digit binding and an unknown command.                                                 |
+
+## `<VimKeys>` props
+
+| Prop       | Meaning                                             |
+| ---------- | --------------------------------------------------- |
+| `keymap`   | The table from `defineKeymap`.                      |
+| `host`     | Passed to bindings as `ctx.host`.                   |
+| `enabled`  | `false` suspends everything. Default `true`.        |
+| `view`     | The current view.                                   |
+| `vim`      | The vim keys setting. Default `true`.               |
+| `commands` | Handlers for bindings that name a `command`.        |
+| `extra`    | Host-built bindings appended to the keymap.         |
+| `blocked`  | `() => boolean`, read at key time.                  |
+| `yieldTo`  | CSS selector of elements that keep Enter and Space. |
+
+## Known limits
+
+Key matching is TanStack's, including its sequence timeout (`SEQUENCE_MS`, 1000 ms). Terminals are
+out of scope, and so are vim text motions.
 
 ## Versioning
 
