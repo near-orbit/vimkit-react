@@ -2,6 +2,7 @@ import { useHotkeys } from '@tanstack/react-hotkeys';
 import { useEffect, useRef } from 'react';
 import { parseKeys } from '../core/parse';
 import type { Keys } from '../core/types';
+import { isTypedKey, letterVariants, TYPED_KEYS_MAX } from './letters';
 
 /** Long enough to type two keys of a sequence, short enough to feel prompt. */
 export const SEQUENCE_MS = 1000;
@@ -20,23 +21,40 @@ export interface KeyBinding {
  * (the same digit, or Escape), hence `conflictBehavior: 'allow'`.
  */
 export function useKeyBindings(list: readonly KeyBinding[]): void {
+  const typed = useTypedKeys(list.length > 0);
   useHotkeys(
-    list.map(({ keys, run, late }) => {
+    list.flatMap(({ keys, run, late }) => {
       const chords = parseKeys(keys);
-      return {
-        hotkey: chords.length === 1 ? chords[0] : chords,
-        callback: run,
-        options: {
-          ignoreInputs: false,
-          preventDefault: false,
-          conflictBehavior: 'allow',
-          // TanStack already runs after React's handlers, so a prevented default is all `late` needs to see.
-          ignoreDefaultPrevented: !!late,
-          ...(chords.length > 1 ? { timeout: SEQUENCE_MS } : {}),
-        },
+      const { hotkeys, matchesTyped } = letterVariants(chords);
+      const options = {
+        ignoreInputs: false,
+        preventDefault: false,
+        conflictBehavior: 'allow',
+        // TanStack already runs after React's handlers, so a prevented default is all `late` needs to see.
+        ignoreDefaultPrevented: !!late,
+        ...(chords.length > 1 ? { timeout: SEQUENCE_MS } : {}),
       };
+      const callback = (event: KeyboardEvent) => {
+        if (matchesTyped(typed.current)) run(event);
+      };
+      return hotkeys.map((hotkey) => ({ hotkey, callback, options }));
     }) as never,
   );
+}
+
+/** The last keys pressed, oldest first. Captured before TanStack sees each event, so the current key is included. */
+function useTypedKeys(on: boolean) {
+  const typed = useRef<string[]>([]);
+  useEffect(() => {
+    if (!on) return;
+    const record = (e: KeyboardEvent) => {
+      if (e.repeat || !isTypedKey(e.key)) return;
+      typed.current = [...typed.current, e.key].slice(-TYPED_KEYS_MAX);
+    };
+    document.addEventListener('keydown', record, true);
+    return () => document.removeEventListener('keydown', record, true);
+  }, [on]);
+  return typed;
 }
 
 /** While `on`, consume every key except Ctrl, Meta and Alt chords; Enter and Escape answer the prompt. */
