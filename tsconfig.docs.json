@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": { "@website_psychiatrist/vimkit-react": ["./src/index.ts"] }
+  },
+  "include": ["docs/snippets"]
+}

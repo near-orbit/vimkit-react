@@ -8,7 +8,7 @@ interface Host {
   merge(): void;
 }
 
-// The README quotes this keymap.
+// docs/snippets/readme/pitch.tsx is a shorter variation of this keymap.
 const keymap = defineKeymap<Host>({
   views: ['list', 'detail'],
   modes: { normal: {}, decide: { enter: 'd' } },
