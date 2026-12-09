@@ -10,6 +10,18 @@ export const triggers = (b: Binding<any>): string[][] => [
   ...(b.alt ?? []).map(steps),
 ];
 
+const WHEN = ['vim', 'always', 'plain'];
+
+function stepsOrThrow(keys: Keys, name: string): string[] {
+  try {
+    return steps(keys);
+  } catch (e) {
+    throw new KeymapError(`binding "${name}" has a bad key: ${(e as Error).message}`);
+  }
+}
+
+const bindingName = (b: Binding<any>): string => stepsOrThrow(b.keys, String(b.keys)).join(' ');
+
 export function defineKeymap<H>(def: {
   home?: string;
   views?: string[];
@@ -18,12 +30,19 @@ export function defineKeymap<H>(def: {
 }): Keymap<H> {
   const home = def.home ?? 'normal';
   if (!(home in def.modes)) throw new KeymapError(`home mode "${home}" is not defined`);
+  const views = def.views ?? [];
   for (const b of def.bindings) {
+    const name = bindingName(b);
     for (const m of b.modes)
-      if (!(m in def.modes))
-        throw new KeymapError(`binding "${steps(b.keys).join(' ')}" names unknown mode "${m}"`);
+      if (!(m in def.modes)) throw new KeymapError(`binding "${name}" names unknown mode "${m}"`);
+    for (const v of b.views ?? [])
+      if (!views.includes(v)) throw new KeymapError(`binding "${name}" names unknown view "${v}"`);
+    if (b.when && !WHEN.includes(b.when))
+      throw new KeymapError(`binding "${name}" has unknown when "${b.when}"`);
+    if (b.run && b.command) throw new KeymapError(`binding "${name}" has both run and command`);
+    for (const a of b.alt ?? []) stepsOrThrow(a, name);
   }
-  return { home, views: def.views ?? [], modes: def.modes, bindings: def.bindings };
+  return { home, views, modes: def.modes, bindings: def.bindings };
 }
 
 export interface Conflict {

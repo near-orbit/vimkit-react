@@ -65,3 +65,40 @@ describe('checkKeymap', () => {
     expect(c).toEqual([{ mode: 'normal', keys: 'e', other: 'e', kind: 'same' }]);
   });
 });
+
+describe('defineKeymap views and fields', () => {
+  const base = { modes: { normal: {} }, views: ['gallery', 'image'] };
+  const b = (over: object) => ({ keys: 'j', modes: ['normal'], help: 'x', run, ...over });
+  it('accepts a binding on a listed view', () => {
+    expect(defineKeymap({ ...base, bindings: [b({ views: ['gallery'] })] }).views).toEqual([
+      'gallery',
+      'image',
+    ]);
+  });
+  it('refuses a binding that names an unknown view', () => {
+    expect(() => defineKeymap({ ...base, bindings: [b({ views: ['nope'] })] })).toThrow(
+      KeymapError,
+    );
+  });
+  it('refuses a view on a binding when the keymap has no views', () => {
+    expect(() =>
+      defineKeymap({ modes: { normal: {} }, bindings: [b({ views: ['gallery'] })] }),
+    ).toThrow(KeymapError);
+  });
+  it('refuses an unknown when', () => {
+    expect(() => defineKeymap({ ...base, bindings: [b({ when: 'sometimes' })] })).toThrow(
+      KeymapError,
+    );
+  });
+  it('refuses both run and command', () => {
+    expect(() => defineKeymap({ ...base, bindings: [b({ command: 'next' })] })).toThrow(
+      KeymapError,
+    );
+  });
+  it('accepts a help-only binding with neither', () => {
+    expect(() => defineKeymap({ ...base, bindings: [b({ run: undefined })] })).not.toThrow();
+  });
+  it('refuses an empty alt key', () => {
+    expect(() => defineKeymap({ ...base, bindings: [b({ alt: [''] })] })).toThrow(KeymapError);
+  });
+});
