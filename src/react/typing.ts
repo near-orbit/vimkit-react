@@ -6,7 +6,13 @@ const NON_TEXT_INPUTS = ['checkbox', 'radio', 'button', 'submit', 'range'];
 export function isField(el: Element | null): boolean {
   if (!el) return false;
   if (el instanceof HTMLInputElement) return !NON_TEXT_INPUTS.includes(el.type);
-  return el.matches('textarea, select') || (el as HTMLElement).isContentEditable;
+  return el.matches('textarea, select') || isEditable(el as HTMLElement);
+}
+
+/** jsdom has no `isContentEditable`, so fall back to the attribute: any value but `false` makes the element editable. */
+function isEditable(el: HTMLElement): boolean {
+  if (typeof el.isContentEditable === 'boolean') return el.isContentEditable;
+  return el.closest('[contenteditable]:not([contenteditable="false"])') !== null;
 }
 
 /** Whether a field has focus right now; a key press asks this instead of trusting the last focus event. */
