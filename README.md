@@ -130,8 +130,10 @@ that hook plus a provider for `useVim()`. While `enabled` is false nothing is re
 - Row labels are lowercased by default (`'ctrl+d'` reads `ctrl+d`). Pass `format` in the row options to
   label each trigger yourself; `Row.triggers` keeps them exactly as written. `esc: false` drops the
   appended `Esc` row, and every row carries `when` and its `binding`.
-- An `inFields` binding needs `modes` like any other, and appears only in rows made with
-  `typing: true` (`useVim().rows` does this while a field has focus). Other rows leave it out.
+- An `inFields` binding is live only while a field has focus, in any mode, so it needs no `modes`
+  (`modes: []` is fine) and `checkKeymap` compares it only with other `inFields` bindings. It appears
+  only in rows made with `typing: true` (`useVim().rows` does this while a field has focus). Other rows
+  leave it out.
 - Several mounted `<VimKeys>` or `useVimKeys` calls in different views are fine: each registers only
   the keys live in its own view.
 - A linked checkout (`pnpm link`, a workspace path) needs `resolve.dedupe: ['react', 'react-dom']`

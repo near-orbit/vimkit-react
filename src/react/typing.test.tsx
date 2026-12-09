@@ -122,4 +122,26 @@ describe('typing', () => {
     await screen.findByText('INSERT|true');
     expect(screen.getByLabelText('rows').textContent).toBe('save');
   });
+  it('registers and lists an inFields binding that names no mode', async () => {
+    const blur = vi.fn();
+    const km = defineKeymap({
+      modes: { normal: {}, edit: { enter: 'e' } },
+      bindings: [
+        { keys: 'Escape', modes: [], inFields: true, help: 'blur', run: blur },
+        { keys: 'Escape', modes: ['normal'], help: 'clear', run: () => {} },
+      ],
+    });
+    const user = userEvent.setup();
+    render(
+      <VimKeys keymap={km} host={{}}>
+        <Rows />
+        <input aria-label="f" />
+      </VimKeys>,
+    );
+    await user.keyboard('e');
+    screen.getByLabelText('f').focus();
+    await screen.findByText('blur');
+    await user.keyboard('{Escape}');
+    expect(blur).toHaveBeenCalledOnce();
+  });
 });

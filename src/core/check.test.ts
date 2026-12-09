@@ -91,3 +91,28 @@ describe('checkKeymap after', () => {
     expect(checkKeymap(km).some((x) => x.kind === 'same')).toBe(true);
   });
 });
+
+describe('checkKeymap inFields', () => {
+  const m = (bindings: any[]) =>
+    defineKeymap({ views: ['a', 'b'], modes: { normal: {}, edit: { enter: 'e' } }, bindings });
+  const bind = (over: object) => ({ keys: 'j', modes: ['normal'], help: 'x', run, ...over });
+  const esc = (over: object) => bind({ keys: 'Escape', ...over });
+  it('do not clash with the same key in a mode, whether or not they list modes', () => {
+    expect(checkKeymap(m([esc({}), esc({ inFields: true })]))).toEqual([]);
+    expect(checkKeymap(m([esc({}), esc({ inFields: true, modes: [] })]))).toEqual([]);
+  });
+  it('clash with another inFields binding on the same key, once per view and vim state', () => {
+    const c = checkKeymap(m([esc({ inFields: true }), esc({ inFields: true, modes: [] })]));
+    expect(c.every((x) => x.typing && x.kind === 'same')).toBe(true);
+    expect(c.filter((x) => x.view === 'a' && x.vim)).toHaveLength(1);
+  });
+  it('report a sequence that starts another inFields binding', () => {
+    const c = checkKeymap(m([bind({ inFields: true }), bind({ inFields: true, keys: 'j k' })]));
+    expect(c.some((x) => x.typing && x.kind === 'prefix')).toBe(true);
+  });
+  it('keep a mode clash as a not-typing finding', () => {
+    const c = checkKeymap(m([bind({}), bind({})]));
+    expect(c.length).toBeGreaterThan(0);
+    expect(c.every((x) => !x.typing)).toBe(true);
+  });
+});
