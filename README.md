@@ -59,7 +59,7 @@ Not published yet. Install with `pnpm add @website_psychiatrist/vimkit-react` on
 
 ## Try the example
 
-`just preview` builds the library, starts the example dashboard and opens it. See `examples/vimkit-dashboard/README.md`.
+`just preview` builds the library, starts the example dashboard and opens it. See `examples/vimkit-dashboard/VIMKIT.md`.
 
 ## Limits
 

@@ -24,7 +24,9 @@ export function useTableKeys<T>(options: TableKeysOptions<T>): number {
 
   // The api below is registered once; it reads what changed on every render from here.
   const latest = useRef({ ...options, rows, cursor })
-  latest.current = { ...options, rows, cursor }
+  useEffect(() => {
+    latest.current = { ...options, rows, cursor }
+  })
 
   useEffect(() => {
     const now = () => latest.current

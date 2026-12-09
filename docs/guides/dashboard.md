@@ -60,7 +60,7 @@ export const Keys = ({ children }: { children: ReactNode }) => (
 
 ### example: preview recipe and walkthrough in the README
 
-The README lists the keys to press, in order.
+`VIMKIT.md` in the example lists the keys to press, in order. The upstream README keeps its text and gains one pointer line.
 
 ### example: list the integration commits in NOTICE.md
 

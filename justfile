@@ -3,7 +3,7 @@ preview:
     pnpm build
     pnpm --dir examples/vimkit-dashboard install
     cd examples/vimkit-dashboard && devenv up -d && devenv processes wait
-    xdg-open http://localhost:18740
+    xdg-open "$(cat examples/vimkit-dashboard/.devenv/state/url)"
 
 preview-down:
     cd examples/vimkit-dashboard && devenv processes down

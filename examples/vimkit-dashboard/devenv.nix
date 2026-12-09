@@ -3,12 +3,19 @@
 # and lives in the frontend.
 { pkgs, config, ... }:
 
+let
+  port = toString config.processes.web.ports.http.value;
+in
 {
   packages = with pkgs; [ nodejs_24 pnpm ];
 
   processes.web = {
-    exec = "exec pnpm exec vite --port ${toString config.processes.web.ports.http.value} --strictPort";
-    ports.http.allocate = 18740;
+    # The URL goes in a file so `just preview` opens whatever port was free.
+    exec = ''
+      echo "http://localhost:${port}" > "$DEVENV_STATE/url"
+      exec pnpm exec vite --port ${port} --strictPort
+    '';
+    ports.http.allocate = 18779;
     ready = {
       http.get = {
         port = config.processes.web.ports.http.value;
@@ -18,9 +25,4 @@
       failure_threshold = 120;
     };
   };
-
-  env.VIMKIT_DASHBOARD_PORT = toString config.processes.web.ports.http.value;
-  enterShell = ''
-    echo "vimkit-dashboard: http://localhost:$VIMKIT_DASHBOARD_PORT"
-  '';
 }

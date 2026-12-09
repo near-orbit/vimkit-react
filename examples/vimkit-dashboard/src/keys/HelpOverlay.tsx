@@ -29,8 +29,11 @@ export function HelpOverlay({ open, onOpenChange }: HelpOverlayProps) {
               <h3 className='mb-1 font-semibold'>{section.title}</h3>
               <dl className='grid grid-cols-[8rem_1fr] gap-y-1'>
                 {section.rows.map((row) => (
-                  <div key={row.keys + row.help} className='contents'>
-                    <dt>{row.keys}</dt>
+                  <div
+                    key={row.triggers.join() + row.help}
+                    className='contents'
+                  >
+                    <dt>{row.triggers.join(' / ')}</dt>
                     <dd className='text-muted-foreground'>{row.help}</dd>
                   </div>
                 ))}
