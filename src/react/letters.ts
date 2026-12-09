@@ -21,6 +21,11 @@ export interface Variants {
   hotkeys: (string | string[])[];
   /** Whether the keys just typed (oldest first) have the case the author wrote. */
   matchesTyped: (typed: readonly string[]) => boolean;
+  /**
+   * Whether the last typed keys are the start or the middle of this sequence (never its end). With `exactCase` false
+   * the case of lone letters is ignored, which is how TanStack counts them.
+   */
+  inProgress: (typed: readonly string[], exactCase: boolean) => boolean;
 }
 
 export function letterVariants(chords: readonly string[]): Variants {
@@ -35,6 +40,8 @@ export function letterVariants(chords: readonly string[]): Variants {
     // An uppercase letter arrives with Shift (a keyboard) or without (Caps Lock, user-event); a lowercase one without.
     return expected[i] === letter ? [letter, `Shift+${letter}`] : [letter];
   });
+  const sameKey = (e: string | undefined, key: string | undefined, exactCase: boolean) =>
+    e === undefined || (exactCase ? key === e : key?.toLowerCase() === e.toLowerCase());
   const sequences = options.reduce<string[][]>(
     (acc, step) => acc.flatMap((head) => step.map((chord) => [...head, chord])),
     [[]],
@@ -47,5 +54,10 @@ export function letterVariants(chords: readonly string[]): Variants {
         tail.length === chords.length && expected.every((e, i) => e === undefined || tail[i] === e)
       );
     },
+    inProgress: (typed, exactCase) =>
+      Array.from({ length: chords.length - 1 }, (_, i) => i + 1).some((done) => {
+        const tail = typed.slice(-done);
+        return tail.length === done && tail.every((key, i) => sameKey(expected[i], key, exactCase));
+      }),
   };
 }
