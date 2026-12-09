@@ -1,4 +1,6 @@
 /// <reference types="vitest/config" />
+process.title = 'vimkit-dashboard'
+
 import path from 'path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -17,6 +19,7 @@ export default defineConfig({
     tailwindcss(),
   ],
   resolve: {
+    dedupe: ['react', 'react-dom'],
     alias: {
       '@': path.resolve(__dirname, './src'),
     },
