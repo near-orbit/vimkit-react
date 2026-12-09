@@ -36,10 +36,6 @@ export interface VimKeysApi {
 
 const NO_EXTRA: readonly never[] = [];
 
-const inProduction = (): boolean =>
-  (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV ===
-  'production';
-
 /** Registers the keymap's keys and returns the state a mode badge or a which-key panel needs. Needs no provider. */
 export function useVimKeys<H>({
   keymap,
@@ -60,17 +56,7 @@ export function useVimKeys<H>({
   const machine = useMemo(() => createMachine(keymap, () => hostRef.current), [keymap]);
   machine.control({ mode, onModeChange });
   const state = useSyncExternalStore(machine.subscribe, machine.state, machine.state);
-  const { keymap: effective, dropped } = extendKeymap(keymap, extra);
-  const warned = useRef(new Set<string>());
-  useEffect(() => {
-    if (inProduction()) return;
-    for (const b of dropped) {
-      const keys = [b.keys].flat().join(' ');
-      if (warned.current.has(keys)) continue;
-      warned.current.add(keys);
-      console.warn(`vimkit: extra binding "${keys}" repeats a key of the keymap and was dropped`);
-    }
-  });
+  const { keymap: effective } = extendKeymap(keymap, extra);
 
   useTyping(machine.setTyping);
   useEffect(() => {
@@ -83,7 +69,8 @@ export function useVimKeys<H>({
   const list = keyList({
     machine,
     state,
-    keymap: effective,
+    keymap,
+    extra,
     view,
     vim,
     commands,
