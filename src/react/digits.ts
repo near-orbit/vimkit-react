@@ -1,5 +1,5 @@
 import type { Machine } from '../core/machine';
-import { Bind } from './adapter';
+import type { KeyBinding } from './adapter';
 import type { Registry } from './registrations';
 
 const DIGITS = '0123456789'.split('');
@@ -10,16 +10,16 @@ type Guard = (run: (event: KeyboardEvent) => void) => (event: KeyboardEvent) => 
  * Digits start a count only when a counted binding is live, and 0 only continues one. A binding on a digit wins when
  * no count has begun. A digit nobody takes is not prevented.
  */
-export function DigitBinds<H>(props: {
+export function digitBindings<H>(props: {
   machine: Machine;
   registry: Registry<H>;
-  active: boolean;
   guard: Guard;
   count: number;
-}) {
-  const { machine, registry, active, guard, count } = props;
-  return DIGITS.map((d) => {
+}): KeyBinding[] {
+  const { machine, registry, guard, count } = props;
+  return DIGITS.flatMap((d) => {
     const owner = registry.digits.get(d);
+    if (!(count > 0 || registry.countedLive || owner)) return [];
     const run = (event: KeyboardEvent) => {
       if (owner && machine.state().count === 0) {
         event.preventDefault();
@@ -27,13 +27,6 @@ export function DigitBinds<H>(props: {
       }
       if (machine.digit(Number(d), { startsCount: registry.countedLive })) event.preventDefault();
     };
-    return (
-      <Bind
-        key={d}
-        keys={d}
-        enabled={active && (count > 0 || registry.countedLive || !!owner)}
-        run={guard(run)}
-      />
-    );
+    return [{ keys: d, run: guard(run) }];
   });
 }
