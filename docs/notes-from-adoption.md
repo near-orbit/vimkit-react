@@ -1,0 +1,78 @@
+# Notes from adoption
+
+These surprises came from putting the library in a file-catalog app with eight views.
+
+## Labels are lowercased
+
+Row labels are lowercased by default, so `'ctrl+d'` reads `ctrl+d`. Pass `format` in the row options to label each trigger yourself. `Row.triggers` keeps them exactly as written. `esc: false` drops the appended `Esc` row, and every row carries `when` and its `binding`.
+
+<!-- snippet: notes/format.ts -->
+
+```ts
+import { whichKeyRows } from '@website_psychiatrist/vimkit-react';
+import { keymap } from '../concepts/modes';
+
+// Labels are lowercased by default; `format` labels each trigger yourself.
+const rows = whichKeyRows(keymap, 'decide', {
+  format: (written) => written.replace('ctrl+', 'Ctrl-'),
+});
+rows[0]?.triggers; // the triggers exactly as written
+```
+
+## Rows for typing
+
+An `inFields` binding needs `modes` like any other, and appears only in rows made with `typing: true`. `useVim().rows` does this while a field has focus.
+
+<!-- snippet: notes/typing-rows.ts -->
+
+```ts
+import { whichKeyRows } from '@website_psychiatrist/vimkit-react';
+import { keymap } from '../concepts/typing';
+
+// Bindings with `inFields` appear only in rows made with `typing: true`.
+whichKeyRows(keymap, 'normal', { typing: true });
+whichKeyRows(keymap, 'normal'); // leaves them out
+```
+
+## The host owns the mode
+
+When the page owns the mode, pass `mode` and `onModeChange`.
+
+<!-- snippet: notes/controlled-mode.tsx -->
+
+```tsx
+import { useState } from 'react';
+import { VimKeys } from '@website_psychiatrist/vimkit-react';
+import { keymap } from '../concepts/modes';
+
+export function Page() {
+  const [mode, setMode] = useState('normal');
+  // A mode key or Esc only calls onModeChange; the mode changes when you update it.
+  return (
+    <VimKeys
+      keymap={keymap}
+      host={{ approve: () => undefined }}
+      mode={mode}
+      onModeChange={setMode}
+    />
+  );
+}
+```
+
+## Several providers
+
+Several mounted `<VimKeys>` or `useVimKeys` calls in different views are fine. Each registers only the keys live in its own view.
+
+## Linked checkouts
+
+A linked checkout needs `resolve.dedupe`, and under vitest `test.server.deps.inline: ['@website_psychiatrist/vimkit-react']`. A registry install does not.
+
+<!-- no-snippet: a Vite config, not part of the library's own types -->
+
+```ts
+export default { resolve: { dedupe: ['react', 'react-dom'] } };
+```
+
+## Duplicate registration warnings
+
+TanStack warns about a duplicate registration only when the same key is registered twice. A repeated key in one cell is a conflict; `checkKeymap` reports it.
