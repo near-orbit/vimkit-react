@@ -92,6 +92,7 @@ export function useVimKeys<H>({
     for (const { trigger, binding, handler } of registry.regs)
       bindings.push({
         keys: trigger,
+        late: binding.late,
         run: guard((event) => {
           event.preventDefault();
           machine.fire({ ...binding, run: handler }, event.key);

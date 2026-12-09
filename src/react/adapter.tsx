@@ -9,6 +9,7 @@ export const SEQUENCE_MS = 1000;
 export interface KeyBinding {
   keys: Keys;
   run: (event: KeyboardEvent) => void;
+  late?: boolean;
 }
 
 /**
@@ -20,7 +21,7 @@ export interface KeyBinding {
  */
 export function useKeyBindings(list: readonly KeyBinding[]): void {
   useHotkeys(
-    list.map(({ keys, run }) => {
+    list.map(({ keys, run, late }) => {
       const chords = parseKeys(keys);
       return {
         hotkey: chords.length === 1 ? chords[0] : chords,
@@ -29,6 +30,8 @@ export function useKeyBindings(list: readonly KeyBinding[]): void {
           ignoreInputs: false,
           preventDefault: false,
           conflictBehavior: 'allow',
+          // TanStack already runs after React's handlers, so a prevented default is all `late` needs to see.
+          ignoreDefaultPrevented: !!late,
           ...(chords.length > 1 ? { timeout: SEQUENCE_MS } : {}),
         },
       };

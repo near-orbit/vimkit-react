@@ -18,6 +18,27 @@ describe('defineKeymap', () => {
       defineKeymap({ modes, bindings: [{ keys: 'j', modes: ['nope'], help: 'x', run }] }),
     ).toThrow(KeymapError);
   });
+  it('accepts late together with every other field', () => {
+    const km = defineKeymap({
+      modes,
+      bindings: [
+        {
+          keys: 'Enter',
+          alt: ['ctrl+s'],
+          modes: ['normal'],
+          views: [],
+          when: 'always',
+          late: true,
+          inFields: true,
+          count: true,
+          confirm: { prompt: 'sure?' },
+          help: 'save',
+          run,
+        },
+      ],
+    });
+    expect(km.bindings[0]?.late).toBe(true);
+  });
   it('refuses a home mode that does not exist', () => {
     expect(() => defineKeymap({ home: 'nope', modes, bindings: [] })).toThrow(KeymapError);
   });
