@@ -38,8 +38,7 @@ export function keyList<H>(p: KeyListInput<H>): KeyBinding[] {
         keys: trigger,
         late: binding.late,
         run: whenTyping(typing, (event) => {
-          event.preventDefault();
-          machine.fire({ ...binding, run: handler }, event.key);
+          if (machine.fire({ ...binding, run: handler }, event.key)) event.preventDefault();
         }),
       });
     out.push(

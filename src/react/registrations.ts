@@ -1,7 +1,7 @@
 import { steps } from '../core/keymap';
 import { isLive } from '../core/live';
-import type { Binding, Keymap, Keys } from '../core/types';
-import { handlerOf, type Commands, type Handler } from './handlers';
+import type { Binding, Handler, Keymap, Keys } from '../core/types';
+import { handlerOf, type Commands } from './handlers';
 
 export interface Registration<H> {
   id: string;

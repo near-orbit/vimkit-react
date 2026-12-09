@@ -20,6 +20,8 @@ export interface VimKeysSettings<H> {
   extra?: readonly Binding<H>[]; // bindings the host builds each render
   blocked?: () => boolean; // true while a dialog or a picker owns the keyboard
   yieldTo?: string; // selector of elements that keep Enter and Space
+  mode?: string; // set: the host owns the mode, and entering or leaving one only calls `onModeChange`
+  onModeChange?: (mode: string) => void;
 }
 
 export interface VimKeysApi {
@@ -49,11 +51,14 @@ export function useVimKeys<H>({
   extra = NO_EXTRA,
   blocked,
   yieldTo,
+  mode,
+  onModeChange,
 }: VimKeysSettings<H>): VimKeysApi {
   const hostRef = useRef(host);
   hostRef.current = host;
   // The machine follows the keymap, not `extra`, which changes every render and must not reset the mode.
   const machine = useMemo(() => createMachine(keymap, () => hostRef.current), [keymap]);
+  machine.control({ mode, onModeChange });
   const state = useSyncExternalStore(machine.subscribe, machine.state, machine.state);
   const { keymap: effective, dropped } = extendKeymap(keymap, extra);
   const warned = useRef(new Set<string>());

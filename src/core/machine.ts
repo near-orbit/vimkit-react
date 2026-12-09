@@ -15,12 +15,19 @@ export interface VimState {
   pending: Pending | null;
   typing: boolean; // a text field has focus; the host decides what that means for keys
 }
+export interface Control {
+  mode?: string;
+  onModeChange?: (mode: string) => void;
+}
 export interface Machine {
   state(): VimState;
   subscribe(listener: () => void): () => void;
   digit(d: number, opts: { startsCount: boolean }): boolean; // true when the digit was used as part of a count
   enter(mode: string): void;
-  fire(binding: Binding<any>, key?: string): void; // runs it (ctx.key defaults to its last key), or asks first if it has `confirm`
+  /** Runs it (ctx.key defaults to its last key), or asks first if it has `confirm`. False when the handler declined. */
+  fire(binding: Binding<any>, key?: string): boolean;
+  /** Called every render: with `mode` set the host owns the mode and `enter` and `escape` only ask via `onModeChange`. */
+  control(c: Control): void;
   setTyping(typing: boolean): void;
   clearCount(): void;
   accept(): void; // runs the pending binding once
@@ -36,8 +43,14 @@ export function createMachine<H>(km: Keymap<H>, host: () => H): Machine {
     state = next;
     listeners.forEach((l) => l());
   };
-  const run = (b: Binding<any>, count: number, key: string) =>
-    b.run?.({ host: host(), count: count || 1, mode: state.mode, key });
+  let control: Control = {};
+  const run = (b: Binding<any>, count: number, key: string): boolean =>
+    b.run?.({ host: host(), count: count || 1, counted: count > 0, mode: state.mode, key }) !==
+    false;
+  const goTo = (mode: string) => {
+    control.onModeChange?.(mode);
+    if (control.mode === undefined) set({ ...state, mode, count: 0, pending: null });
+  };
 
   return {
     state: () => state,
@@ -51,16 +64,23 @@ export function createMachine<H>(km: Keymap<H>, host: () => H): Machine {
       set({ ...state, count: Math.min(COUNT_MAX, state.count * 10 + d) });
       return true;
     },
+    control(c) {
+      control = c;
+      // Quiet on purpose: this runs during render, which is already reading the new state.
+      if (c.mode !== undefined && c.mode !== state.mode)
+        state = { ...state, mode: c.mode, count: 0, pending: null };
+    },
     enter(mode) {
-      if (!(mode in km.modes)) return;
-      set({ ...state, mode, count: 0, pending: null });
+      if (mode in km.modes) goTo(mode);
     },
     fire(b, key = steps(b.keys).at(-1) ?? '') {
       const count = b.count ? state.count : 0;
-      if (b.confirm)
-        return set({ ...state, count: 0, pending: { prompt: b.confirm.prompt, binding: b, key } });
+      if (b.confirm) {
+        set({ ...state, count: 0, pending: { prompt: b.confirm.prompt, binding: b, key } });
+        return true;
+      }
       set({ ...state, count: 0 });
-      run(b, count, key);
+      return run(b, count, key);
     },
     accept() {
       const p = state.pending;
@@ -79,10 +99,15 @@ export function createMachine<H>(km: Keymap<H>, host: () => H): Machine {
     },
     escape() {
       if (state.pending) return set({ ...state, pending: null });
-      set({ ...state, mode: km.home, count: 0, pending: null });
+      goTo(km.home);
     },
     reset() {
-      set({ ...state, mode: km.home, count: 0, pending: null });
+      set({
+        ...state,
+        mode: control.mode === undefined ? km.home : state.mode,
+        count: 0,
+        pending: null,
+      });
     },
   };
 }
