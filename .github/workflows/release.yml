@@ -5,6 +5,10 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-24.04
+    # npm trusted publishing: the registry trusts this workflow by its OIDC identity, so there is no token.
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - name: Tag must equal the package version
@@ -16,12 +20,10 @@ jobs:
         with:
           node-version: "22"
           cache: pnpm
-          registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
-      - run: pnpm publish --no-git-checks
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_PUBLISH_TOKEN }}
+      # Staged only: a maintainer approves the version with 2FA before it goes live.
+      - run: pnpm stage publish --no-git-checks
