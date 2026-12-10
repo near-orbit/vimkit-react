@@ -1,4 +1,4 @@
-import { useVim } from '@website_psychiatrist/vimkit-react'
+import { useVim } from '@vimkit/react'
 
 /** The mode chip, a pending count and the confirm prompt, along the bottom edge. */
 export function StatusLine() {

@@ -1,4 +1,4 @@
-import { whichKeyRows } from '@website_psychiatrist/vimkit-react';
+import { whichKeyRows } from '@vimkit/react';
 import { keymap } from '../../concepts/modes';
 
 const rows = whichKeyRows(keymap, 'decide', { view: undefined, vim: true });

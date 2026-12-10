@@ -1,5 +1,5 @@
 {
-  "name": "@website_psychiatrist/vimkit-react",
+  "name": "@vimkit/react",
   "version": "0.3.1",
   "description": "Modal, vim-style keys for React apps, built on TanStack Hotkeys",
   "license": "MIT",
@@ -59,6 +59,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Website-Psychiatrist/vimkit-react.git"
+    "url": "git+https://github.com/near-orbit/vimkit-react.git"
   }
 }

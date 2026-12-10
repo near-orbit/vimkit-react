@@ -1,4 +1,4 @@
-import { parseKeys } from '@website_psychiatrist/vimkit-react';
+import { parseKeys } from '@vimkit/react';
 
 parseKeys('j'); // the key j
 parseKeys('G'); // Shift+G

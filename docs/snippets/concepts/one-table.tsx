@@ -1,4 +1,4 @@
-import { helpSections, modeLabel, whichKeyRows } from '@website_psychiatrist/vimkit-react';
+import { helpSections, modeLabel, whichKeyRows } from '@vimkit/react';
 import { keymap } from './modes';
 
 // The same table the keys run from feeds every display of them.

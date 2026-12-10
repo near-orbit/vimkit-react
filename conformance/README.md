@@ -1,6 +1,6 @@
 # Conformance vectors
 
-`vectors.json` is the shared test table of [vimkit](https://github.com/Website-Psychiatrist/vimkit),
+`vectors.json` is the shared test table of [vimkit](https://github.com/near-orbit/vimkit),
 the same keymap and cases every vimkit implementation runs. `src/conformance.test.tsx` runs every
 case through the real `VimKeys` with user-event.
 

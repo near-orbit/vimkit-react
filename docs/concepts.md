@@ -9,7 +9,7 @@ You write bindings once. `whichKeyRows`, `helpSections` and `modeLabel` read the
 <!-- snippet: concepts/one-table.tsx -->
 
 ```tsx
-import { helpSections, modeLabel, whichKeyRows } from '@website_psychiatrist/vimkit-react';
+import { helpSections, modeLabel, whichKeyRows } from '@vimkit/react';
 import { keymap } from './modes';
 
 // The same table the keys run from feeds every display of them.
@@ -27,7 +27,7 @@ In decide mode the key `a` approves. In normal mode it does nothing.
 <!-- snippet: concepts/modes.ts -->
 
 ```ts
-import { defineKeymap } from '@website_psychiatrist/vimkit-react';
+import { defineKeymap } from '@vimkit/react';
 
 interface Host {
   approve(): void;
@@ -48,7 +48,7 @@ A view is a screen or page. List the valid views in `defineKeymap`, give a bindi
 <!-- snippet: concepts/views.ts -->
 
 ```ts
-import { defineKeymap } from '@website_psychiatrist/vimkit-react';
+import { defineKeymap } from '@vimkit/react';
 
 export const keymap = defineKeymap({
   views: ['list', 'detail'],
@@ -71,7 +71,7 @@ Some people want arrows and Enter but no letters. `when` decides which bindings 
 <!-- snippet: concepts/when.ts -->
 
 ```ts
-import { defineKeymap } from '@website_psychiatrist/vimkit-react';
+import { defineKeymap } from '@vimkit/react';
 
 export const keymap = defineKeymap({
   modes: { normal: {} },
@@ -95,7 +95,7 @@ With `vim={false}` the mode enter keys are dropped too.
 <!-- snippet: concepts/alternates.ts -->
 
 ```ts
-import { defineKeymap } from '@website_psychiatrist/vimkit-react';
+import { defineKeymap } from '@vimkit/react';
 
 export const keymap = defineKeymap({
   modes: { normal: {} },
@@ -112,7 +112,7 @@ A handler may return `false` to say it did not handle the key. The key then stay
 <!-- snippet: concepts/commands.tsx -->
 
 ```tsx
-import { defineKeymap, VimKeys, type Commands } from '@website_psychiatrist/vimkit-react';
+import { defineKeymap, VimKeys, type Commands } from '@vimkit/react';
 
 interface Host {
   rows: string[];
@@ -138,7 +138,7 @@ export const Page = () => <VimKeys keymap={keymap} host={{ rows: [] }} commands=
 <!-- snippet: concepts/counts.ts -->
 
 ```ts
-import { defineKeymap } from '@website_psychiatrist/vimkit-react';
+import { defineKeymap } from '@vimkit/react';
 
 interface Host {
   move(delta: number): void;
@@ -169,7 +169,7 @@ export const keymap = defineKeymap<Host>({
 <!-- snippet: concepts/sequences.ts -->
 
 ```ts
-import { defineKeymap } from '@website_psychiatrist/vimkit-react';
+import { defineKeymap } from '@vimkit/react';
 
 export const keymap = defineKeymap({
   modes: { normal: {} },
@@ -190,7 +190,7 @@ export const keymap = defineKeymap({
 <!-- snippet: concepts/confirm.ts -->
 
 ```ts
-import { defineKeymap } from '@website_psychiatrist/vimkit-react';
+import { defineKeymap } from '@vimkit/react';
 
 interface Host {
   remove(): void;
@@ -217,7 +217,7 @@ While a text field has focus, only bindings with `inFields: true` run, and the l
 <!-- snippet: concepts/typing.ts -->
 
 ```ts
-import { defineKeymap } from '@website_psychiatrist/vimkit-react';
+import { defineKeymap } from '@vimkit/react';
 
 export const keymap = defineKeymap({
   modes: { normal: {} },
@@ -237,7 +237,7 @@ export const keymap = defineKeymap({
 <!-- snippet: concepts/guards.tsx -->
 
 ```tsx
-import { VimKeys } from '@website_psychiatrist/vimkit-react';
+import { VimKeys } from '@vimkit/react';
 import { keymap } from './modes';
 
 const dialogOpen = () => document.querySelector('[role="dialog"]') !== null;
@@ -265,7 +265,7 @@ export const App = () => (
 <!-- snippet: concepts/late.ts -->
 
 ```ts
-import { defineKeymap } from '@website_psychiatrist/vimkit-react';
+import { defineKeymap } from '@vimkit/react';
 
 export const keymap = defineKeymap({
   modes: { normal: {} },
@@ -283,7 +283,7 @@ export const keymap = defineKeymap({
 <!-- snippet: concepts/notation.ts -->
 
 ```ts
-import { parseKeys } from '@website_psychiatrist/vimkit-react';
+import { parseKeys } from '@vimkit/react';
 
 parseKeys('j'); // the key j
 parseKeys('G'); // Shift+G

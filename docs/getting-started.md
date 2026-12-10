@@ -5,7 +5,7 @@ This page takes you from an empty app to a key that does something. It needs Rea
 ## Install
 
 ```sh
-pnpm add @website_psychiatrist/vimkit-react
+pnpm add @vimkit/react
 ```
 
 vimkit-react is not published yet. Until it is, link a checkout.
@@ -17,7 +17,7 @@ A keymap is one table. It lists the modes your app has and the bindings that liv
 <!-- snippet: getting-started/keymap.tsx -->
 
 ```tsx
-import { defineKeymap, VimKeys } from '@website_psychiatrist/vimkit-react';
+import { defineKeymap, VimKeys } from '@vimkit/react';
 
 interface Host {
   hello(): void;
@@ -50,7 +50,7 @@ The table also knows what to tell the user. `useVim()` returns the mode label an
 <!-- snippet: getting-started/panel.tsx -->
 
 ```tsx
-import { useVim } from '@website_psychiatrist/vimkit-react';
+import { useVim } from '@vimkit/react';
 
 /** Put it anywhere inside <VimKeys>. */
 export function Panel() {

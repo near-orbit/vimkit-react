@@ -9,7 +9,7 @@ Row labels are lowercased by default, so `'ctrl+d'` reads `ctrl+d`. Pass `format
 <!-- snippet: notes/format.ts -->
 
 ```ts
-import { whichKeyRows } from '@website_psychiatrist/vimkit-react';
+import { whichKeyRows } from '@vimkit/react';
 import { keymap } from '../concepts/modes';
 
 // Labels are lowercased by default; `format` labels each trigger yourself.
@@ -26,7 +26,7 @@ An `inFields` binding is live only while a field has focus, in any mode, so it n
 <!-- snippet: notes/typing-rows.ts -->
 
 ```ts
-import { whichKeyRows } from '@website_psychiatrist/vimkit-react';
+import { whichKeyRows } from '@vimkit/react';
 import { keymap } from '../concepts/typing';
 
 // Bindings with `inFields` appear only in rows made with `typing: true`.
@@ -54,7 +54,7 @@ When the page owns the mode, pass `mode` and `onModeChange`.
 
 ```tsx
 import { useState } from 'react';
-import { VimKeys } from '@website_psychiatrist/vimkit-react';
+import { VimKeys } from '@vimkit/react';
 import { keymap } from '../concepts/modes';
 
 export function Page() {
@@ -81,7 +81,7 @@ Several mounted `<VimKeys>` or `useVimKeys` calls in different views are fine. E
 
 ## Linked checkouts
 
-A linked checkout needs `resolve.dedupe`, and under vitest `test.server.deps.inline: ['@website_psychiatrist/vimkit-react']`. A registry install does not.
+A linked checkout needs `resolve.dedupe`, and under vitest `test.server.deps.inline: ['@vimkit/react']`. A registry install does not.
 
 <!-- no-snippet: a Vite config, not part of the library's own types -->
 

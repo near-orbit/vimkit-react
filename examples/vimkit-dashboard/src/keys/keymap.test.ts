@@ -1,4 +1,4 @@
-import { checkKeymap, whichKeyRows } from '@website_psychiatrist/vimkit-react'
+import { checkKeymap, whichKeyRows } from '@vimkit/react'
 import { describe, expect, it } from 'vitest'
 import { COMMANDS } from './commands'
 import { keymap } from './keymap'

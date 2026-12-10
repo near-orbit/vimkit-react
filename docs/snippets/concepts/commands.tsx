@@ -1,4 +1,4 @@
-import { defineKeymap, VimKeys, type Commands } from '@website_psychiatrist/vimkit-react';
+import { defineKeymap, VimKeys, type Commands } from '@vimkit/react';
 
 interface Host {
   rows: string[];

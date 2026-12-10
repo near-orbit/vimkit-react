@@ -1,4 +1,4 @@
-import { defineKeymap, useVim, VimKeys } from '@website_psychiatrist/vimkit-react';
+import { defineKeymap, useVim, VimKeys } from '@vimkit/react';
 
 interface Host {
   move(by: number): void;

@@ -32,7 +32,7 @@ export function useKeys(onNext: () => void) {
 <!-- snippet: guides/migrated.tsx -->
 
 ```tsx
-import { defineKeymap, VimKeys } from '@website_psychiatrist/vimkit-react';
+import { defineKeymap, VimKeys } from '@vimkit/react';
 
 interface Host {
   next(): void;

@@ -10,7 +10,7 @@ Two tests cover most of it: one on the table, one on a handler.
 
 ```ts
 import { expect, it } from 'vitest';
-import { checkKeymap } from '@website_psychiatrist/vimkit-react';
+import { checkKeymap } from '@vimkit/react';
 import { keymap } from '../concepts/modes';
 
 it('has no conflicts and names only commands the app handles', () => {
@@ -28,7 +28,7 @@ Render `<VimKeys>`, press the keys and assert on the host. Counts and sequences 
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
-import { VimKeys } from '@website_psychiatrist/vimkit-react';
+import { VimKeys } from '@vimkit/react';
 import { keymap } from '../concepts/modes';
 
 it('runs the handler from the keyboard', async () => {
@@ -47,7 +47,7 @@ Plain jsdom is enough. jsdom has no `isContentEditable`, so vimkit reads the `co
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
-import { defineKeymap, VimKeys } from '@website_psychiatrist/vimkit-react';
+import { defineKeymap, VimKeys } from '@vimkit/react';
 
 it('treats a capital typed with user-event as the capital', async () => {
   const toEnd = vi.fn();

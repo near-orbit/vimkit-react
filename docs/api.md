@@ -13,7 +13,7 @@ Validates and returns the table. `home` defaults to `'normal'` and must be one o
 <!-- snippet: api/keymap/defineKeymap.ts -->
 
 ```ts
-import { defineKeymap } from '@website_psychiatrist/vimkit-react';
+import { defineKeymap } from '@vimkit/react';
 
 export const keymap = defineKeymap({
   home: 'normal', // optional; 'normal' is the default
@@ -30,7 +30,7 @@ The error class `defineKeymap`, `validateBinding` and `extendKeymap` throw. The 
 <!-- snippet: api/keymap/KeymapError.ts -->
 
 ```ts
-import { defineKeymap, KeymapError } from '@website_psychiatrist/vimkit-react';
+import { defineKeymap, KeymapError } from '@vimkit/react';
 
 try {
   defineKeymap({ modes: { normal: {} }, bindings: [{ keys: 'j', modes: ['gone'], help: 'x' }] });
@@ -48,7 +48,7 @@ Throws `KeymapError` unless the binding names only known modes and views and has
 <!-- snippet: api/keymap/validateBinding.ts -->
 
 ```ts
-import { validateBinding } from '@website_psychiatrist/vimkit-react';
+import { validateBinding } from '@vimkit/react';
 
 const def = { views: ['list'], modes: { normal: {} } };
 validateBinding(def, { keys: 'j', modes: ['normal'], help: 'next' }); // returns nothing
@@ -61,7 +61,7 @@ validateBinding(def, { keys: 'j', modes: ['normal'], help: 'next' }); // returns
 <!-- snippet: api/keymap/steps.ts -->
 
 ```ts
-import { steps, triggers } from '@website_psychiatrist/vimkit-react';
+import { steps, triggers } from '@vimkit/react';
 
 steps('g G'); // ['g', 'shift+g'], lowercased, one entry per chord
 triggers({ keys: 'j', alt: ['ArrowDown'], modes: ['normal'], help: 'next' }); // [['j'], ['arrowdown']]
@@ -76,7 +76,7 @@ Appends host bindings. Every extra binding registers. Where the keymap has a liv
 <!-- snippet: api/keymap/extendKeymap.ts -->
 
 ```ts
-import { defineKeymap, extendKeymap } from '@website_psychiatrist/vimkit-react';
+import { defineKeymap, extendKeymap } from '@vimkit/react';
 
 const base = defineKeymap({ modes: { normal: {} }, bindings: [] });
 export const { keymap } = extendKeymap(base, [
@@ -91,7 +91,7 @@ export const { keymap } = extendKeymap(base, [
 <!-- snippet: api/keymap/parseKeys.ts -->
 
 ```ts
-import { parseKeys } from '@website_psychiatrist/vimkit-react';
+import { parseKeys } from '@vimkit/react';
 
 parseKeys('ctrl+d'); // one chord, in TanStack's notation
 parseKeys('g g'); // two chords
@@ -108,7 +108,7 @@ The rows to show for one mode. `typing: true` lists the `inFields` bindings of a
 <!-- snippet: api/rows/whichKeyRows.ts -->
 
 ```ts
-import { whichKeyRows } from '@website_psychiatrist/vimkit-react';
+import { whichKeyRows } from '@vimkit/react';
 import { keymap } from '../../concepts/modes';
 
 const rows = whichKeyRows(keymap, 'decide', { view: undefined, vim: true });
@@ -122,7 +122,7 @@ rows.map((row) => [row.keys, row.help]); // [['a', 'approve'], ['esc', 'normal']
 <!-- snippet: api/rows/helpRows.ts -->
 
 ```ts
-import { helpRows } from '@website_psychiatrist/vimkit-react';
+import { helpRows } from '@vimkit/react';
 import { keymap } from '../../concepts/modes';
 
 helpRows(keymap).map((section) => section.title); // ['NORMAL', 'DECIDE']
@@ -135,7 +135,7 @@ helpRows(keymap).map((section) => section.title); // ['NORMAL', 'DECIDE']
 <!-- snippet: api/rows/helpSections.ts -->
 
 ```ts
-import { helpSections } from '@website_psychiatrist/vimkit-react';
+import { helpSections } from '@vimkit/react';
 import { keymap } from '../../concepts/modes';
 
 // Bindings grouped by their `section`; those without one come last as 'Other'.
@@ -149,7 +149,7 @@ helpSections(keymap, { view: undefined, vim: true });
 <!-- snippet: api/rows/modeLabel.ts -->
 
 ```ts
-import { modeLabel } from '@website_psychiatrist/vimkit-react';
+import { modeLabel } from '@vimkit/react';
 import { keymap } from '../../concepts/modes';
 
 modeLabel(keymap, 'decide'); // 'DECIDE'
@@ -163,7 +163,7 @@ modeLabel(keymap, 'normal', true); // 'INSERT': a text field has focus
 <!-- snippet: api/rows/keyLabel.ts -->
 
 ```ts
-import { bindingLabel, keyLabel } from '@website_psychiatrist/vimkit-react';
+import { bindingLabel, keyLabel } from '@vimkit/react';
 
 keyLabel('Escape'); // 'Esc'
 bindingLabel({ keys: 'j', alt: ['ArrowDown'], modes: ['normal'], help: 'next' }); // 'j / arrowdown'
@@ -180,7 +180,7 @@ Checks each view, mode and `when` cell, plus one typing cell, for a repeated key
 <!-- snippet: api/check/checkKeymap.ts -->
 
 ```ts
-import { checkKeymap } from '@website_psychiatrist/vimkit-react';
+import { checkKeymap } from '@vimkit/react';
 import { keymap } from '../../concepts/modes';
 
 const conflicts = checkKeymap(keymap, { commands: ['approve'] });
@@ -194,7 +194,7 @@ conflicts.length; // 0
 <!-- snippet: api/check/cellEntries.ts -->
 
 ```ts
-import { cellEntries } from '@website_psychiatrist/vimkit-react';
+import { cellEntries } from '@vimkit/react';
 import { keymap } from '../../concepts/modes';
 import { keymap as typingKeymap } from '../../concepts/typing';
 
@@ -210,7 +210,7 @@ A conflict names its cell:
 <!-- snippet: api/check/conflicts.ts -->
 
 ```ts
-import { checkKeymap } from '@website_psychiatrist/vimkit-react';
+import { checkKeymap } from '@vimkit/react';
 import { keymap } from '../../concepts/typing';
 
 // Each conflict names its cell: view, mode, vim and typing. The typing cell has mode ''.
@@ -224,7 +224,7 @@ checkKeymap(keymap).filter((conflict) => conflict.typing); // []
 <!-- snippet: api/check/isLive.ts -->
 
 ```ts
-import { isLive, liveWhen } from '@website_psychiatrist/vimkit-react';
+import { isLive, liveWhen } from '@vimkit/react';
 
 liveWhen('plain', false); // true
 isLive({ keys: 'j', modes: ['normal'], views: ['list'], help: 'next' }, { view: 'detail' }); // false
@@ -241,7 +241,7 @@ The state machine behind `<VimKeys>`: mode, count, pending confirm and typing. `
 <!-- snippet: api/machine/createMachine.ts -->
 
 ```ts
-import { createMachine } from '@website_psychiatrist/vimkit-react';
+import { createMachine } from '@vimkit/react';
 import { keymap } from '../../concepts/modes';
 
 // <VimKeys> makes one for you; make your own to drive the state without React.
@@ -258,7 +258,7 @@ The largest count, 999. A stuck key cannot queue thousands.
 <!-- snippet: api/machine/COUNT_MAX.ts -->
 
 ```ts
-import { COUNT_MAX } from '@website_psychiatrist/vimkit-react';
+import { COUNT_MAX } from '@vimkit/react';
 
 COUNT_MAX; // 999: typing more digits stops there
 ```
@@ -272,7 +272,7 @@ COUNT_MAX; // 999: typing more digits stops there
 <!-- snippet: api/react/VimKeys.tsx -->
 
 ```tsx
-import { VimKeys } from '@website_psychiatrist/vimkit-react';
+import { VimKeys } from '@vimkit/react';
 import { keymap } from '../../concepts/modes';
 
 export const App = () => (
@@ -289,7 +289,7 @@ export const App = () => (
 <!-- snippet: api/react/useVimKeys.tsx -->
 
 ```tsx
-import { useVimKeys } from '@website_psychiatrist/vimkit-react';
+import { useVimKeys } from '@vimkit/react';
 import { keymap } from '../../concepts/modes';
 
 export function Page() {
@@ -305,7 +305,7 @@ Inside `<VimKeys>`, `useVim()` returns the same object as `useVimKeys`. `useVimS
 <!-- snippet: api/react/useVim.tsx -->
 
 ```tsx
-import { useVim, useVimMachine, useVimState, VimCtx } from '@website_psychiatrist/vimkit-react';
+import { useVim, useVimMachine, useVimState, VimCtx } from '@vimkit/react';
 
 export function Badge() {
   const { label, rows } = useVim();
@@ -328,7 +328,7 @@ export { VimCtx };
 <!-- snippet: api/react/isField.ts -->
 
 ```ts
-import { isField, SEQUENCE_MS } from '@website_psychiatrist/vimkit-react';
+import { isField, SEQUENCE_MS } from '@vimkit/react';
 
 isField(document.activeElement); // true in an input, textarea, select or contenteditable
 SEQUENCE_MS; // 1000: how long a half-typed sequence waits

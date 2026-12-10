@@ -1,4 +1,4 @@
-import { defineKeymap, type Binding } from '@website_psychiatrist/vimkit-react'
+import { defineKeymap, type Binding } from '@vimkit/react'
 import type { KeysHost } from './host'
 
 const TABLES = ['tasks', 'users']

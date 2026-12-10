@@ -5,7 +5,7 @@ Modal, vim-style keys for React apps, built on [TanStack Hotkeys](https://tansta
 <!-- snippet: readme/pitch.tsx -->
 
 ```tsx
-import { defineKeymap, useVim, VimKeys } from '@website_psychiatrist/vimkit-react';
+import { defineKeymap, useVim, VimKeys } from '@vimkit/react';
 
 interface Host {
   move(by: number): void;
@@ -43,7 +43,7 @@ export const App = ({ host }: { host: Host }) => (
 );
 ```
 
-Not published yet. Install with `pnpm add @website_psychiatrist/vimkit-react` once it is.
+Not published yet. Install with `pnpm add @vimkit/react` once it is.
 
 ## Docs
 

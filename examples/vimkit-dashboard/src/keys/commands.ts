@@ -1,4 +1,4 @@
-import type { Commands, Handler } from '@website_psychiatrist/vimkit-react'
+import type { Commands, Handler } from '@vimkit/react'
 import type { KeysHost, RowsApi } from './host'
 
 const GO_TO = {

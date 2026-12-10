@@ -1,4 +1,4 @@
-import { defineKeymap } from '@website_psychiatrist/vimkit-react';
+import { defineKeymap } from '@vimkit/react';
 
 export const keymap = defineKeymap({
   home: 'normal', // optional; 'normal' is the default

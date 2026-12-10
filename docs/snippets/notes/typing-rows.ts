@@ -1,4 +1,4 @@
-import { whichKeyRows } from '@website_psychiatrist/vimkit-react';
+import { whichKeyRows } from '@vimkit/react';
 import { keymap } from '../concepts/typing';
 
 // Bindings with `inFields` appear only in rows made with `typing: true`.

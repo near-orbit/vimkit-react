@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
-import { defineKeymap, VimKeys } from '@website_psychiatrist/vimkit-react';
+import { defineKeymap, VimKeys } from '@vimkit/react';
 
 it('treats a capital typed with user-event as the capital', async () => {
   const toEnd = vi.fn();

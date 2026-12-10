@@ -1,4 +1,4 @@
-import { useVim } from '@website_psychiatrist/vimkit-react'
+import { useVim } from '@vimkit/react'
 
 /** The which-key panel: the keys live in the current mode. It never takes a click. */
 export function Dock() {

@@ -1,4 +1,4 @@
-import { useVim, useVimMachine, useVimState, VimCtx } from '@website_psychiatrist/vimkit-react';
+import { useVim, useVimMachine, useVimState, VimCtx } from '@vimkit/react';
 
 export function Badge() {
   const { label, rows } = useVim();

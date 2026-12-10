@@ -16,7 +16,7 @@ Each subject below is a real commit.
 
 ### example: link vimkit-react and add a preview recipe
 
-The example depends on the library through `"@website_psychiatrist/vimkit-react": "link:../.."`. Vite needs `resolve.dedupe: ['react', 'react-dom']`, or React loads twice. `devenv.nix` runs the dev server; `just preview` starts it and opens it.
+The example depends on the library through `"@vimkit/react": "link:../.."`. Vite needs `resolve.dedupe: ['react', 'react-dom']`, or React loads twice. `devenv.nix` runs the dev server; `just preview` starts it and opens it.
 
 ### example: one keymap for the dashboard
 
@@ -29,7 +29,7 @@ The example depends on the library through `"@website_psychiatrist/vimkit-react"
 <!-- snippet: guides/dashboard-mount.tsx -->
 
 ```tsx
-import { VimKeys } from '@website_psychiatrist/vimkit-react';
+import { VimKeys } from '@vimkit/react';
 import type { ReactNode } from 'react';
 import { keymap } from '../concepts/modes';
 

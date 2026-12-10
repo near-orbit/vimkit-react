@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
-import { VimKeys } from '@website_psychiatrist/vimkit-react'
+import { VimKeys } from '@vimkit/react'
 import { useSearch } from '@/context/search-provider'
 import { Dock } from './Dock'
 import { HelpOverlay } from './HelpOverlay'

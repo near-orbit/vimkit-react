@@ -1,4 +1,4 @@
-import { defineKeymap, KeymapError } from '@website_psychiatrist/vimkit-react';
+import { defineKeymap, KeymapError } from '@vimkit/react';
 
 try {
   defineKeymap({ modes: { normal: {} }, bindings: [{ keys: 'j', modes: ['gone'], help: 'x' }] });

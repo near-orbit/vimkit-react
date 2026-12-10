@@ -1,4 +1,4 @@
-import { defineKeymap, extendKeymap } from '@website_psychiatrist/vimkit-react';
+import { defineKeymap, extendKeymap } from '@vimkit/react';
 
 const base = defineKeymap({ modes: { normal: {} }, bindings: [] });
 export const { keymap } = extendKeymap(base, [

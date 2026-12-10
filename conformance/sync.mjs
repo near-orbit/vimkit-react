@@ -8,7 +8,7 @@ if (!commit || !COMMIT.test(commit)) {
   process.exit(1);
 }
 
-const url = `https://raw.githubusercontent.com/Website-Psychiatrist/vimkit/${commit}/vectors/vectors.json`;
+const url = `https://raw.githubusercontent.com/near-orbit/vimkit/${commit}/vectors/vectors.json`;
 const response = await fetch(url);
 if (!response.ok) {
   console.error(`could not fetch ${url}: ${response.status}`);

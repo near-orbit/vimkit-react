@@ -1,4 +1,4 @@
-import { modeLabel } from '@website_psychiatrist/vimkit-react';
+import { modeLabel } from '@vimkit/react';
 import { keymap } from '../../concepts/modes';
 
 modeLabel(keymap, 'decide'); // 'DECIDE'

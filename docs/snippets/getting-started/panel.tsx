@@ -1,4 +1,4 @@
-import { useVim } from '@website_psychiatrist/vimkit-react';
+import { useVim } from '@vimkit/react';
 
 /** Put it anywhere inside <VimKeys>. */
 export function Panel() {

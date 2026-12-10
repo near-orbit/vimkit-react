@@ -1,4 +1,4 @@
-import { helpSections, useVim } from '@website_psychiatrist/vimkit-react'
+import { helpSections, useVim } from '@vimkit/react'
 import {
   Sheet,
   SheetContent,

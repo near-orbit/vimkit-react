@@ -1,4 +1,4 @@
-import { useVimKeys } from '@website_psychiatrist/vimkit-react';
+import { useVimKeys } from '@vimkit/react';
 import { keymap } from '../../concepts/modes';
 
 export function Page() {

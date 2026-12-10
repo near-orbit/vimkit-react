@@ -1,4 +1,4 @@
-import { cellEntries } from '@website_psychiatrist/vimkit-react';
+import { cellEntries } from '@vimkit/react';
 import { keymap } from '../../concepts/modes';
 import { keymap as typingKeymap } from '../../concepts/typing';
 
