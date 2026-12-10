@@ -28,6 +28,12 @@ export interface Variants {
   inProgress: (typed: readonly string[], exactCase: boolean) => boolean;
 }
 
+/** The `event.key` a chord arrives as: its last part, with Space written as the character. */
+const typedKeyOf = (chord: string): string => {
+  const key = chord.endsWith('+') ? '+' : chord.slice(chord.lastIndexOf('+') + 1);
+  return key === 'Space' ? ' ' : key;
+};
+
 export function letterVariants(chords: readonly string[]): Variants {
   const expected = chords.map((c) => {
     const m = LONE_LETTER.exec(c);
@@ -40,8 +46,14 @@ export function letterVariants(chords: readonly string[]): Variants {
     // An uppercase letter arrives with Shift (a keyboard) or without (Caps Lock, user-event); a lowercase one without.
     return expected[i] === letter ? [letter, `Shift+${letter}`] : [letter];
   });
-  const sameKey = (e: string | undefined, key: string | undefined, exactCase: boolean) =>
-    e === undefined || (exactCase ? key === e : key?.toLowerCase() === e.toLowerCase());
+  // A chord without a lone letter has no case to check, but it still has to be the key that was typed: `] u` must not
+  // count any key as its `]`.
+  const named = chords.map(typedKeyOf);
+  const sameKey = (step: number, key: string, exactCase: boolean) => {
+    const letter = expected[step];
+    if (letter !== undefined && exactCase) return key === letter;
+    return key.toLowerCase() === (letter ?? named[step]!).toLowerCase();
+  };
   const sequences = options.reduce<string[][]>(
     (acc, step) => acc.flatMap((head) => step.map((chord) => [...head, chord])),
     [[]],
@@ -57,7 +69,7 @@ export function letterVariants(chords: readonly string[]): Variants {
     inProgress: (typed, exactCase) =>
       Array.from({ length: chords.length - 1 }, (_, i) => i + 1).some((done) => {
         const tail = typed.slice(-done);
-        return tail.length === done && tail.every((key, i) => sameKey(expected[i], key, exactCase));
+        return tail.length === done && tail.every((key, i) => sameKey(i, key, exactCase));
       }),
   };
 }

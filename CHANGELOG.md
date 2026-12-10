@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+
+- Typing a capital `G` and then `g g` no longer loses the `gg` when the keymap also has a sequence
+  starting with a key that is not a letter, such as `] u`.
+
 ## 0.3.1
 
 - Every lowercase named key of the vimkit notation works (`arrowleft`, `arrowright`, `arrowup`,
