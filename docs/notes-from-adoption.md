@@ -92,3 +92,8 @@ export default { resolve: { dedupe: ['react', 'react-dom'] } };
 ## Duplicate registration warnings
 
 TanStack warns about a duplicate registration only when the same key is registered twice. A repeated key in one cell is a conflict; `checkKeymap` reports it.
+
+## A key an earlier handler already took
+
+A binding runs even when an earlier handler has called `preventDefault`. If a handler of yours sends a key on to another widget, for example an arrow key into a tree, the same binding sees it again and can loop. Give such bindings `late: true`: a late binding skips a key that is already prevented.
+
