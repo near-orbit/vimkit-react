@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - Uses TanStack Hotkeys 1.0 (`@tanstack/react-hotkeys` `^1.0.0`, was pinned to `0.35.0`). An app that
   also imports TanStack Hotkeys should be on 1.x, so both share one hotkey manager.

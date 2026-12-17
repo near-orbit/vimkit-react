@@ -1,0 +1,17 @@
+version: 0.3.2
+tag_format: v{version}
+files:
+    - path: package.json
+      pattern: '"version":\s*"{version}"'
+commit:
+    enabled: true
+    message: 'chore(release): v{version}'
+tag:
+    enabled: true
+    annotated: true
+push:
+    enabled: true
+    remote: ""
+release:
+    enabled: true
+    draft: false
