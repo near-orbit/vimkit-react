@@ -63,7 +63,7 @@ Not published yet. Install with `pnpm add @vimkit/react` once it is.
 
 ## Limits
 
-Key matching is TanStack's, including its sequence timeout. Terminals are out of scope, and so are vim text motions. TanStack Hotkeys is pre-1.0, so it is pinned to an exact version and only one file imports it.
+Key matching is TanStack's, including its sequence timeout. Terminals are out of scope, and so are vim text motions. Only one file in the library imports TanStack Hotkeys.
 
 ## Licence
 
