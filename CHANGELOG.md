@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Uses TanStack Hotkeys 1.0 (`@tanstack/react-hotkeys` `^1.0.0`, was pinned to `0.35.0`). An app that
+  also imports TanStack Hotkeys should be on 1.x, so both share one hotkey manager.
+
 ## 0.3.2
 
 - Typing a capital `G` and then `g g` no longer loses the `gg` when the keymap also has a sequence

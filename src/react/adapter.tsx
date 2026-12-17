@@ -1,4 +1,4 @@
-import { getHotkeyManager, useHotkeys } from '@tanstack/react-hotkeys';
+import { getHotkeyManager, type RegisterableHotkey, useHotkeys } from '@tanstack/react-hotkeys';
 import { useEffect, useRef } from 'react';
 import { parseKeys } from '../core/parse';
 import type { Keys } from '../core/types';
@@ -32,7 +32,7 @@ export function useKeyBindings(list: readonly KeyBinding[]): void {
       const options = {
         ignoreInputs: false,
         preventDefault: false,
-        conflictBehavior: 'allow',
+        conflictBehavior: 'allow' as const,
         // TanStack already runs after React's handlers, so a prevented default is all `late` needs to see.
         ignoreDefaultPrevented: !!late,
         ...(chords.length > 1 ? { timeout: SEQUENCE_MS } : {}),
@@ -40,8 +40,9 @@ export function useKeyBindings(list: readonly KeyBinding[]): void {
       const callback = (event: KeyboardEvent) => {
         if (matchesTyped(typed.current)) run(event);
       };
-      return hotkeys.map((hotkey) => ({ hotkey, callback, options }));
-    }) as never,
+      // parseKeys builds its strings at run time; TanStack types a hotkey as a union of literals.
+      return hotkeys.map((hotkey) => ({ hotkey: hotkey as RegisterableHotkey, callback, options }));
+    }),
   );
 }
 

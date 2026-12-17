@@ -9,7 +9,7 @@ function Both({ one, two }: { one: () => void; two: () => void }) {
   return null;
 }
 
-describe('TanStack 0.35.0: a chord and a sequence that starts with it', () => {
+describe('TanStack 1.x: a chord and a sequence that starts with it', () => {
   it('records what fires when g is typed once, then twice', async () => {
     const one = vi.fn();
     const two = vi.fn();
